@@ -1,6 +1,7 @@
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.core.exceptions import ValidationError as DjangoValidationError
 
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -9,6 +10,7 @@ from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from .models import Order
+from .services import generate_order_allocations
 
 
 class SupplierOrderApprovalView(APIView):
@@ -16,6 +18,7 @@ class SupplierOrderApprovalView(APIView):
 
     @transaction.atomic
     def post(self, request, pk):
+
         # Only supplier accounts can approve orders.
         if request.user.role != 'SUPPLIER':
             raise PermissionDenied(
@@ -49,12 +52,20 @@ class SupplierOrderApprovalView(APIView):
                 'notes': 'Supplier notes must be text.'
             })
 
-        # Use the existing model approval method.
+        # Approve the supplier order.
         order.approve(notes=notes)
+
+        # Generate trader allocations immediately after approval.
+        # Both operations are inside the same database transaction.
+        try:
+            allocations = generate_order_allocations(order.id)
+
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
 
         return Response(
             {
-                'message': 'Order approved successfully.',
+                'message': 'Order approved and trader allocations generated successfully.',
                 'order_id': order.id,
                 'group_id': order.purchasing_group_id,
                 'supplier': order.supplier.business_name,
@@ -64,9 +75,19 @@ class SupplierOrderApprovalView(APIView):
                 ),
                 'supplier_notes': order.supplier_notes,
                 'total_amount': str(order.total_amount),
+                'allocations_generated': len(allocations),
+                'allocations': [
+                    {
+                        'allocation_id': allocation.id,
+                        'trader': allocation.membership.trader.username,
+                        'product_cost': str(allocation.product_cost),
+                        'shared_expense': str(allocation.shared_expense),
+                        'total_amount_due': str(
+                            allocation.total_amount_due
+                        ),
+                    }
+                    for allocation in allocations
+                ],
             },
             status=status.HTTP_200_OK
         )
-from django.shortcuts import render
-
-# Create your views here.
