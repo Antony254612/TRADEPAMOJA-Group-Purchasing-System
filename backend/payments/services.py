@@ -16,6 +16,7 @@ def get_trader_payment_summary(order_id, trader_id):
 
     if allocation is None:
         return {
+            'allocation_id': None,
             'amount_due': Decimal('0.00'),
             'amount_paid': Decimal('0.00'),
             'balance': Decimal('0.00'),
@@ -23,7 +24,7 @@ def get_trader_payment_summary(order_id, trader_id):
         }
 
     payment_total = Payment.objects.filter(
-        order_id=order_id,
+        allocation=allocation,
         trader_id=trader_id,
         status=Payment.Status.COMPLETED
     ).aggregate(
@@ -48,6 +49,7 @@ def get_trader_payment_summary(order_id, trader_id):
         status = 'PAID'
 
     return {
+        'allocation_id': allocation.id,
         'amount_due': amount_due,
         'amount_paid': amount_paid,
         'balance': balance,
