@@ -9,8 +9,9 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from .models import Order
+from .models import Order, OrderAllocation
 from .services import generate_order_allocations
+from .allocation_serializers import TraderAllocationSerializer
 
 
 class SupplierOrderApprovalView(APIView):
@@ -19,13 +20,11 @@ class SupplierOrderApprovalView(APIView):
     @transaction.atomic
     def post(self, request, pk):
 
-        # Only supplier accounts can approve orders.
         if request.user.role != 'SUPPLIER':
             raise PermissionDenied(
                 'Only suppliers can approve orders.'
             )
 
-        # Lock the order while processing approval.
         order = get_object_or_404(
             Order.objects.select_for_update().select_related(
                 'supplier'
@@ -33,13 +32,11 @@ class SupplierOrderApprovalView(APIView):
             pk=pk
         )
 
-        # Verify that this supplier owns the order.
         if order.supplier.user_id != request.user.id:
             raise PermissionDenied(
                 'You are not authorized to approve this order.'
             )
 
-        # Only pending orders can be approved.
         if order.status != Order.Status.PENDING:
             raise ValidationError(
                 'Only pending orders can be approved.'
@@ -52,11 +49,8 @@ class SupplierOrderApprovalView(APIView):
                 'notes': 'Supplier notes must be text.'
             })
 
-        # Approve the supplier order.
         order.approve(notes=notes)
 
-        # Generate trader allocations immediately after approval.
-        # Both operations are inside the same database transaction.
         try:
             allocations = generate_order_allocations(order.id)
 
@@ -65,7 +59,10 @@ class SupplierOrderApprovalView(APIView):
 
         return Response(
             {
-                'message': 'Order approved and trader allocations generated successfully.',
+                'message': (
+                    'Order approved and trader allocations '
+                    'generated successfully.'
+                ),
                 'order_id': order.id,
                 'group_id': order.purchasing_group_id,
                 'supplier': order.supplier.business_name,
@@ -89,5 +86,76 @@ class SupplierOrderApprovalView(APIView):
                     for allocation in allocations
                 ],
             },
+            status=status.HTTP_200_OK
+        )
+
+
+class TraderAllocationListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        if request.user.role != 'TRADER':
+            raise PermissionDenied(
+                'Only traders can view their allocations.'
+            )
+
+        allocations = (
+            OrderAllocation.objects
+            .filter(membership__trader=request.user)
+            .select_related(
+                'order',
+                'order__purchasing_group',
+                'order__supplier',
+                'membership'
+            )
+            .prefetch_related(
+                'items__order_item__group_product__product'
+            )
+            .order_by('-created_at')
+        )
+
+        serializer = TraderAllocationSerializer(
+            allocations,
+            many=True
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+
+class TraderAllocationDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+
+        if request.user.role != 'TRADER':
+            raise PermissionDenied(
+                'Only traders can view their allocations.'
+            )
+
+        allocation = get_object_or_404(
+            OrderAllocation.objects
+            .filter(
+                pk=pk,
+                membership__trader=request.user
+            )
+            .select_related(
+                'order',
+                'order__purchasing_group',
+                'order__supplier',
+                'membership'
+            )
+            .prefetch_related(
+                'items__order_item__group_product__product'
+            )
+        )
+
+        serializer = TraderAllocationSerializer(allocation)
+
+        return Response(
+            serializer.data,
             status=status.HTTP_200_OK
         )

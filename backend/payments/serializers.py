@@ -1,0 +1,111 @@
+
+import re
+from decimal import Decimal
+
+from django.db.models import Sum
+
+from rest_framework import serializers
+
+from orders.models import Order, OrderAllocation
+from .models import Payment
+
+
+class MPesaPaymentInitiationSerializer(serializers.Serializer):
+
+    allocation_id = serializers.IntegerField()
+
+    amount = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        min_value=Decimal('0.01')
+    )
+
+    phone_number = serializers.CharField(
+        max_length=20
+    )
+
+    def validate_phone_number(self, value):
+        phone = re.sub(r'[\s\-]', '', value)
+
+        if phone.startswith('+'):
+            phone = phone[1:]
+
+        if phone.startswith('0'):
+            phone = '254' + phone[1:]
+
+        if not re.fullmatch(r'254[17]\d{8}', phone):
+            raise serializers.ValidationError(
+                'Enter a valid Kenyan mobile number, e.g. 0712345678 or 254712345678.'
+            )
+
+        return phone
+
+    def validate(self, attrs):
+        request = self.context.get('request')
+
+        if request is None or not request.user.is_authenticated:
+            raise serializers.ValidationError(
+                'Authentication is required.'
+            )
+
+        if request.user.role != 'TRADER':
+            raise serializers.ValidationError(
+                'Only traders can initiate payments.'
+            )
+
+        allocation = (
+            OrderAllocation.objects
+            .filter(
+                pk=attrs['allocation_id'],
+                membership__trader=request.user
+            )
+            .select_related(
+                'order',
+                'membership'
+            )
+            .first()
+        )
+
+        if allocation is None:
+            raise serializers.ValidationError({
+                'allocation_id': 'Allocation not found or you are not authorized to access it.'
+            })
+
+        if allocation.order.status == Order.Status.CANCELLED:
+            raise serializers.ValidationError({
+                'allocation_id': 'Payments cannot be made against a cancelled order.'
+            })
+
+        completed_payments = Payment.objects.filter(
+            allocation=allocation,
+            status=Payment.Status.COMPLETED
+        ).aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00')
+
+        pending_payments = Payment.objects.filter(
+            allocation=allocation,
+            status=Payment.Status.PENDING
+        ).aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00')
+
+        remaining_balance = (
+            allocation.total_amount_due
+            - completed_payments
+            - pending_payments
+        )
+
+        if remaining_balance <= Decimal('0.00'):
+            raise serializers.ValidationError({
+                'allocation_id': 'This allocation has already been fully paid or has pending payments covering its balance.'
+            })
+
+        if attrs['amount'] > remaining_balance:
+            raise serializers.ValidationError({
+                'amount': f'Amount exceeds the available balance of KES {remaining_balance:.2f}.'
+            })
+
+        attrs['allocation'] = allocation
+
+        return attrs

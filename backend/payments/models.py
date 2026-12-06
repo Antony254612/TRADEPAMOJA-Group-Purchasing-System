@@ -1,7 +1,7 @@
 
 from django.db import models
 from django.conf import settings
-from orders.models import Order
+from orders.models import Order, OrderAllocation
 
 
 class Payment(models.Model):
@@ -21,6 +21,14 @@ class Payment(models.Model):
         Order,
         on_delete=models.PROTECT,
         related_name='payments'
+    )
+
+    allocation = models.ForeignKey(
+        OrderAllocation,
+        on_delete=models.PROTECT,
+        related_name='payments',
+        null=True,
+        blank=True
     )
 
     trader = models.ForeignKey(
@@ -51,15 +59,18 @@ class Payment(models.Model):
         blank=True
     )
 
-    phone_number = models.CharField(max_length=20, blank=True)
+    phone_number = models.CharField(
+        max_length=20,
+        blank=True
+    )
 
-    paid_at = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"Payment #{self.id} - {self.trader.username}"
-from django.db import models
-
-# Create your models here.
