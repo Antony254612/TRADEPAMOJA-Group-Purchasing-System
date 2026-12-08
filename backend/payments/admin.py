@@ -13,21 +13,31 @@ class PaymentAdmin(admin.ModelAdmin):
         'amount',
         'payment_method',
         'status',
+        'reconciliation_required',
         'transaction_reference',
+        'checkout_request_id',
         'created_at',
     )
 
     list_filter = (
         'payment_method',
         'status',
+        'reconciliation_required',
         'created_at',
     )
 
     search_fields = (
         'trader__username',
         'transaction_reference',
+        'checkout_request_id',
+        'merchant_request_id',
         'phone_number',
     )
-from django.contrib import admin
 
-# Register your models here.
+    readonly_fields = (
+        'created_at',
+        'updated_at',
+        'paid_at',
+    )
+
+    ordering = ('-created_at',)
