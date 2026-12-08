@@ -56,7 +56,29 @@ class Payment(models.Model):
 
     transaction_reference = models.CharField(
         max_length=100,
+        unique=True,
+        null=True,
+        blank=True,
+        default=None
+    )
+
+    checkout_request_id = models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
         blank=True
+    )
+
+    merchant_request_id = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    result_description = models.TextField(blank=True)
+
+    reconciliation_required = models.BooleanField(
+        default=False,
+        help_text='Indicates that this payment requires manual reconciliation.'
     )
 
     phone_number = models.CharField(
@@ -70,7 +92,58 @@ class Payment(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"Payment #{self.id} - {self.trader.username}"
+
+
+class MPesaCallback(models.Model):
+
+    class Status(models.TextChoices):
+        RECEIVED = 'RECEIVED', 'Received'
+        PROCESSED = 'PROCESSED', 'Processed'
+        UNMATCHED = 'UNMATCHED', 'Unmatched'
+        FAILED = 'FAILED', 'Failed'
+
+    checkout_request_id = models.CharField(
+        max_length=100,
+        db_index=True
+    )
+
+    merchant_request_id = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    payload = models.JSONField()
+
+    payload_hash = models.CharField(
+        max_length=64,
+        unique=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.RECEIVED,
+        db_index=True
+    )
+
+    received_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    processed_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    last_error = models.TextField(blank=True)
+
+    def __str__(self):
+        return (
+            f"M-Pesa Callback - "
+            f"{self.checkout_request_id} ({self.status})"
+        )

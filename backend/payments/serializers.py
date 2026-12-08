@@ -17,14 +17,24 @@ class MPesaPaymentInitiationSerializer(serializers.Serializer):
     amount = serializers.DecimalField(
         max_digits=12,
         decimal_places=2,
-        min_value=Decimal('0.01')
+        min_value=Decimal('1.00')
     )
 
     phone_number = serializers.CharField(
         max_length=20
     )
 
+    def validate_amount(self, value):
+
+        if value != value.to_integral_value():
+            raise serializers.ValidationError(
+                'M-Pesa payment amounts must be whole numbers in KES.'
+            )
+
+        return value
+
     def validate_phone_number(self, value):
+
         phone = re.sub(r'[\s\-]', '', value)
 
         if phone.startswith('+'):
@@ -41,6 +51,7 @@ class MPesaPaymentInitiationSerializer(serializers.Serializer):
         return phone
 
     def validate(self, attrs):
+
         request = self.context.get('request')
 
         if request is None or not request.user.is_authenticated:
@@ -68,12 +79,16 @@ class MPesaPaymentInitiationSerializer(serializers.Serializer):
 
         if allocation is None:
             raise serializers.ValidationError({
-                'allocation_id': 'Allocation not found or you are not authorized to access it.'
+                'allocation_id': (
+                    'Allocation not found or you are not authorized to access it.'
+                )
             })
 
-        if allocation.order.status == Order.Status.CANCELLED:
+        if allocation.order.status != Order.Status.CONFIRMED:
             raise serializers.ValidationError({
-                'allocation_id': 'Payments cannot be made against a cancelled order.'
+                'allocation_id': (
+                    'Payments can only be made against supplier-approved orders.'
+                )
             })
 
         completed_payments = Payment.objects.filter(
@@ -98,12 +113,18 @@ class MPesaPaymentInitiationSerializer(serializers.Serializer):
 
         if remaining_balance <= Decimal('0.00'):
             raise serializers.ValidationError({
-                'allocation_id': 'This allocation has already been fully paid or has pending payments covering its balance.'
+                'allocation_id': (
+                    'This allocation has already been fully paid or has '
+                    'pending payments covering its balance.'
+                )
             })
 
         if attrs['amount'] > remaining_balance:
             raise serializers.ValidationError({
-                'amount': f'Amount exceeds the available balance of KES {remaining_balance:.2f}.'
+                'amount': (
+                    f'Amount exceeds the available balance of '
+                    f'KES {remaining_balance:.2f}.'
+                )
             })
 
         attrs['allocation'] = allocation
