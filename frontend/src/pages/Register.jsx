@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Brand from '../components/Brand';
+import './Register.css';
 
 function Register() {
     const navigate = useNavigate();
@@ -22,10 +24,10 @@ function Register() {
     const handleChange = (event) => {
         const { name, value } = event.target;
 
-        setFormData({
-            ...formData,
+        setFormData((previousData) => ({
+            ...previousData,
             [name]: value,
-        });
+        }));
     };
 
     const handleSubmit = async (event) => {
@@ -46,14 +48,15 @@ function Register() {
             const responseData = err.response?.data;
 
             if (responseData) {
-                const messages = Object.entries(responseData)
-                    .map(([field, messages]) => {
-                        const messageText = Array.isArray(messages)
-                            ? messages.join(' ')
-                            : String(messages);
+                const messages = Object.entries(responseData).map(
+                    ([field, fieldMessages]) => {
+                        const messageText = Array.isArray(fieldMessages)
+                            ? fieldMessages.join(' ')
+                            : String(fieldMessages);
 
                         return `${field}: ${messageText}`;
-                    });
+                    }
+                );
 
                 setError(messages.join(' | '));
             } else {
@@ -65,147 +68,233 @@ function Register() {
     };
 
     return (
-        <div className="container mt-5 mb-5">
-            <div className="row justify-content-center">
-                <div className="col-md-7 col-lg-6">
+        <main className="register-page">
+            <div className="register-topbar">
+                <Brand to="/" size="normal" />
 
-                    <div className="card shadow-sm">
-                        <div className="card-body p-4">
+                <Link to="/" className="register-home-link">
+                    Back to home
+                </Link>
+            </div>
 
-                            <h2 className="text-center mb-2">
-                                Create Your Account
-                            </h2>
+            <div className="register-main">
+                <section className="register-panel">
+                    <div className="register-heading">
+                        <span className="register-eyebrow">
+                            JOIN THE COMMUNITY
+                        </span>
 
-                            <p className="text-center text-muted mb-4">
-                                Join TradePamoja and start purchasing together.
-                            </p>
+                        <h1>Create your account.</h1>
 
-                            {error && (
-                                <div className="alert alert-danger">
-                                    {error}
-                                </div>
+                        <p>
+                            Get started with TradePamoja and discover
+                            the benefits of buying together.
+                        </p>
+                    </div>
+
+                    {error && (
+                        <div className="register-error" role="alert">
+                            <span className="register-error-icon">!</span>
+                            <span>{error}</span>
+                        </div>
+                    )}
+
+                    <form onSubmit={handleSubmit} className="register-form">
+                        <div className="register-field">
+                            <label htmlFor="register-username">
+                                Username
+                            </label>
+
+                            <input
+                                id="register-username"
+                                type="text"
+                                name="username"
+                                placeholder="Choose a username"
+                                value={formData.username}
+                                onChange={handleChange}
+                                autoComplete="username"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-name-row">
+                            <div className="register-field">
+                                <label htmlFor="register-first-name">
+                                    First name
+                                </label>
+
+                                <input
+                                    id="register-first-name"
+                                    type="text"
+                                    name="first_name"
+                                    placeholder="First name"
+                                    value={formData.first_name}
+                                    onChange={handleChange}
+                                    autoComplete="given-name"
+                                    required
+                                />
+                            </div>
+
+                            <div className="register-field">
+                                <label htmlFor="register-last-name">
+                                    Last name
+                                </label>
+
+                                <input
+                                    id="register-last-name"
+                                    type="text"
+                                    name="last_name"
+                                    placeholder="Last name"
+                                    value={formData.last_name}
+                                    onChange={handleChange}
+                                    autoComplete="family-name"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="register-email">
+                                Email address
+                            </label>
+
+                            <input
+                                id="register-email"
+                                type="email"
+                                name="email"
+                                placeholder="you@example.com"
+                                value={formData.email}
+                                onChange={handleChange}
+                                autoComplete="email"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="register-password">
+                                Password
+                            </label>
+
+                            <input
+                                id="register-password"
+                                type="password"
+                                name="password"
+                                placeholder="Create a password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                autoComplete="new-password"
+                                minLength={8}
+                                required
+                            />
+
+                            <span className="register-field-hint">
+                                Use at least 8 characters.
+                            </span>
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="register-password-confirm">
+                                Confirm password
+                            </label>
+
+                            <input
+                                id="register-password-confirm"
+                                type="password"
+                                name="password_confirm"
+                                placeholder="Enter your password again"
+                                value={formData.password_confirm}
+                                onChange={handleChange}
+                                autoComplete="new-password"
+                                required
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="register-submit"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <span className="register-spinner" />
+                                    Creating your account...
+                                </>
+                            ) : (
+                                <>
+                                    Create your account
+                                    <span aria-hidden="true">→</span>
+                                </>
                             )}
+                        </button>
+                    </form>
 
-                            <form onSubmit={handleSubmit}>
+                    <div className="register-login">
+                        <span>Already have an account?</span>
+                        <Link to="/login">Log in</Link>
+                    </div>
 
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Username
-                                    </label>
+                    <div className="register-security">
+                        <span aria-hidden="true">✓</span>
+                        Your journey towards smarter purchasing starts here.
+                    </div>
+                </section>
 
-                                    <input
-                                        type="text"
-                                        name="username"
-                                        className="form-control"
-                                        value={formData.username}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
+                <aside className="register-showcase">
+                    <div className="register-showcase-content">
+                        <div className="register-showcase-brand">
+                            <Brand to="/" size="large" />
+                        </div>
 
-                                <div className="row">
-                                    <div className="col-md-6 mb-3">
-                                        <label className="form-label">
-                                            First Name
-                                        </label>
+                        <span className="register-showcase-label">
+                            BUY TOGETHER. SAVE TOGETHER.
+                        </span>
 
-                                        <input
-                                            type="text"
-                                            name="first_name"
-                                            className="form-control"
-                                            value={formData.first_name}
-                                            onChange={handleChange}
-                                            required
-                                        />
-                                    </div>
+                        <h2>
+                            Your business.
+                            <br />
+                            More buying power.
+                        </h2>
 
-                                    <div className="col-md-6 mb-3">
-                                        <label className="form-label">
-                                            Last Name
-                                        </label>
+                        <p>
+                            TradePamoja brings traders together to access
+                            better wholesale prices through collective
+                            purchasing.
+                        </p>
 
-                                        <input
-                                            type="text"
-                                            name="last_name"
-                                            className="form-control"
-                                            value={formData.last_name}
-                                            onChange={handleChange}
-                                            required
-                                        />
-                                    </div>
-                                </div>
+                        <div className="register-benefits">
+                            <div>
+                                <span className="register-benefit-check">✓</span>
+                                <span>Connect with other traders</span>
+                            </div>
 
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Email Address
-                                    </label>
+                            <div>
+                                <span className="register-benefit-check">✓</span>
+                                <span>Access competitive wholesale prices</span>
+                            </div>
 
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        className="form-control"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
+                            <div>
+                                <span className="register-benefit-check">✓</span>
+                                <span>Manage group purchases and orders</span>
+                            </div>
 
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Password
-                                    </label>
-
-                                    <input
-                                        type="password"
-                                        name="password"
-                                        className="form-control"
-                                        value={formData.password}
-                                        onChange={handleChange}
-                                        minLength="8"
-                                        required
-                                    />
-                                </div>
-
-                                <div className="mb-4">
-                                    <label className="form-label">
-                                        Confirm Password
-                                    </label>
-
-                                    <input
-                                        type="password"
-                                        name="password_confirm"
-                                        className="form-control"
-                                        value={formData.password_confirm}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary w-100"
-                                    disabled={loading}
-                                >
-                                    {loading
-                                        ? 'Creating Account...'
-                                        : 'Create Account'}
-                                </button>
-
-                            </form>
-
-                            <p className="text-center mt-4 mb-0">
-                                Already have an account?{' '}
-                                <Link to="/login">
-                                    Log in
-                                </Link>
-                            </p>
-
+                            <div>
+                                <span className="register-benefit-check">✓</span>
+                                <span>Make payments conveniently</span>
+                            </div>
                         </div>
                     </div>
 
-                </div>
+                    <div className="register-showcase-footer">
+                        <span>TRADEPAMOJA</span>
+                        <span>POWERED BY COLLECTIVE BUYING</span>
+                    </div>
+                </aside>
             </div>
-        </div>
+
+            <footer className="register-footer">
+                © {new Date().getFullYear()} TradePamoja. All rights reserved.
+            </footer>
+        </main>
     );
 }
 

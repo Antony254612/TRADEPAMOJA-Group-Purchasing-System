@@ -20,6 +20,11 @@ def close_group_and_generate_order(group_id):
     Close a purchasing group and generate one proposed supplier order
     from all active trader selections.
 
+    Supports:
+    - Newly closing OPEN groups.
+    - Recovering CLOSED groups that do not yet have an order.
+    - Returning an existing order without creating a duplicate.
+
     Returns:
         group, order
 
@@ -30,14 +35,27 @@ def close_group_and_generate_order(group_id):
         'supplier'
     ).get(id=group_id)
 
-    if group.status != PurchasingGroup.Status.OPEN:
-        raise ValueError('This purchasing group is not open.')
+    # Prevent duplicate orders if this function is called more than once.
+    existing_order = Order.objects.filter(
+        purchasing_group=group
+    ).first()
 
-    if Order.objects.filter(purchasing_group=group).exists():
-        raise ValueError('An order already exists for this group.')
+    if existing_order:
+        return group, existing_order
 
-    group.status = PurchasingGroup.Status.CLOSED
-    group.save(update_fields=['status', 'updated_at'])
+    # Allow CLOSED groups to be recovered if an order was never generated.
+    if group.status not in (
+        PurchasingGroup.Status.OPEN,
+        PurchasingGroup.Status.CLOSED
+    ):
+        raise ValueError(
+            'This purchasing group cannot be closed or processed.'
+        )
+
+    # Close the group if it is still open.
+    if group.status == PurchasingGroup.Status.OPEN:
+        group.status = PurchasingGroup.Status.CLOSED
+        group.save(update_fields=['status', 'updated_at'])
 
     active_memberships = GroupMembership.objects.filter(
         purchasing_group=group,

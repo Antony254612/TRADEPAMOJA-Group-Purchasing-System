@@ -91,6 +91,24 @@ class MPesaPaymentInitiationSerializer(serializers.Serializer):
                 )
             })
 
+        # Prevent another payment while an earlier transaction
+        # for this allocation requires reconciliation.
+        reconciliation_payment_exists = Payment.objects.filter(
+            allocation=allocation,
+            trader=request.user,
+            status=Payment.Status.PENDING,
+            reconciliation_required=True
+        ).exists()
+
+        if reconciliation_payment_exists:
+            raise serializers.ValidationError({
+                'allocation_id': (
+                    'An earlier M-Pesa payment requires reconciliation. '
+                    'Please wait until its status has been verified '
+                    'before initiating another payment.'
+                )
+            })
+
         completed_payments = Payment.objects.filter(
             allocation=allocation,
             status=Payment.Status.COMPLETED
@@ -130,3 +148,35 @@ class MPesaPaymentInitiationSerializer(serializers.Serializer):
         attrs['allocation'] = allocation
 
         return attrs
+
+
+class TraderPaymentHistorySerializer(serializers.ModelSerializer):
+
+    allocation_id = serializers.IntegerField(
+        read_only=True,
+        allow_null=True
+    )
+
+    order_id = serializers.IntegerField(
+        read_only=True
+    )
+
+    class Meta:
+        model = Payment
+
+        fields = [
+            'id',
+            'allocation_id',
+            'order_id',
+            'amount',
+            'payment_method',
+            'status',
+            'transaction_reference',
+            'phone_number',
+            'result_description',
+            'reconciliation_required',
+            'paid_at',
+            'created_at',
+        ]
+
+        read_only_fields = fields

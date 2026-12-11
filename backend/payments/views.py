@@ -13,11 +13,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import MPesaCallback
-from .serializers import MPesaPaymentInitiationSerializer
+from .models import MPesaCallback, Payment
+from .serializers import (
+    MPesaPaymentInitiationSerializer,
+    TraderPaymentHistorySerializer,
+)
 from .services import initiate_mpesa_stk_push
-from .daraja import DarajaError, query_stk_push
-from .callbacks import process_mpesa_callback
+from .daraja import DarajaError, DarajaUncertainError
 
 
 logger = logging.getLogger(__name__)
@@ -49,9 +51,33 @@ class MPesaSTKPushView(APIView):
                 phone_number=serializer.validated_data['phone_number']
             )
 
-        except DarajaError as exc:
+        except DarajaUncertainError as exc:
+
             logger.warning(
-                'STK Push initiation failed for trader %s: %s',
+                'Uncertain STK Push outcome for trader %s, payment %s: %s',
+                request.user.id,
+                exc.payment_id,
+                str(exc)
+            )
+
+            return Response(
+                {
+                    'payment_id': exc.payment_id,
+                    'status': Payment.Status.PENDING,
+                    'reconciliation_required': True,
+                    'message': str(exc),
+                    'detail': (
+                        'Do not initiate another payment for this amount '
+                        'until the existing payment has been reconciled.'
+                    )
+                },
+                status=status.HTTP_202_ACCEPTED
+            )
+
+        except DarajaError as exc:
+
+            logger.warning(
+                'STK Push initiation rejected for trader %s: %s',
                 request.user.id,
                 str(exc)
             )
@@ -67,19 +93,56 @@ class MPesaSTKPushView(APIView):
         )
 
 
+class TraderPaymentHistoryView(APIView):
+    """
+    Return payment history belonging only to the authenticated trader.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        if request.user.role != 'TRADER':
+            return Response(
+                {'detail': 'Only traders can view payment history.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        payments = (
+            Payment.objects
+            .filter(trader=request.user)
+            .select_related(
+                'allocation',
+                'order',
+            )
+            .order_by('-created_at')
+        )
+
+        serializer = TraderPaymentHistorySerializer(
+            payments,
+            many=True
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+
 @csrf_exempt
 @require_POST
 def mpesa_callback(request):
     """
-    Receive and persist Daraja STK Push callbacks.
+    Receive, validate, and persist Daraja STK Push callbacks.
 
-    Callback verification and payment updates are delegated
-    to the reusable callback processor.
+    Payment verification and payment updates are handled separately
+    by the background callback retry management command.
+
+    This endpoint acknowledges valid, persisted callbacks without
+    making synchronous requests to Daraja.
     """
 
-    # --------------------------------------------------
-    # 1. Validate incoming JSON
-    # --------------------------------------------------
+    # 1. Validate incoming JSON.
 
     try:
         payload = json.loads(request.body)
@@ -135,9 +198,7 @@ def mpesa_callback(request):
             status=400
         )
 
-    # --------------------------------------------------
-    # 2. Generate a unique fingerprint for the payload
-    # --------------------------------------------------
+    # 2. Generate a unique fingerprint for the payload.
 
     payload_string = json.dumps(
         payload,
@@ -149,9 +210,7 @@ def mpesa_callback(request):
         payload_string.encode('utf-8')
     ).hexdigest()
 
-    # --------------------------------------------------
-    # 3. Persist the callback before processing it
-    # --------------------------------------------------
+    # 3. Persist the callback before acknowledging it.
 
     try:
         with transaction.atomic():
@@ -169,8 +228,6 @@ def mpesa_callback(request):
             )
 
     except IntegrityError:
-        # Another request may have inserted the same callback
-        # between our initial lookup and database insertion.
         callback_record = MPesaCallback.objects.get(
             payload_hash=payload_hash
         )
@@ -184,46 +241,26 @@ def mpesa_callback(request):
         )
     else:
         logger.info(
-            'Persisted M-Pesa callback for CheckoutRequestID %s.',
+            'Persisted M-Pesa callback %s for CheckoutRequestID %s.',
+            callback_record.id,
             checkout_request_id
         )
 
-    # --------------------------------------------------
-    # 4. Avoid processing an already completed callback
-    # --------------------------------------------------
+    # 4. Acknowledge receipt without synchronous processing.
 
     if callback_record.status == MPesaCallback.Status.PROCESSED:
         return JsonResponse({
             'message': 'Callback has already been processed.'
         })
 
-    # --------------------------------------------------
-    # 5. Process the stored callback
-    # --------------------------------------------------
-
-    try:
-        result = process_mpesa_callback(
-            callback_record,
-            query_function=query_stk_push
-        )
-
-    except Exception:
-        logger.exception(
-            'Unexpected error while processing M-Pesa callback %s.',
-            callback_record.id
-        )
-
-        return JsonResponse(
-            {
-                'message': (
-                    'Callback was received and stored, '
-                    'but processing encountered an unexpected error.'
-                )
-            },
-            status=500
-        )
+    logger.info(
+        'Acknowledged M-Pesa callback %s for CheckoutRequestID %s. '
+        'Verification will be handled by the background retry command.',
+        callback_record.id,
+        checkout_request_id
+    )
 
     return JsonResponse(
-        {'message': result['message']},
-        status=result['status_code']
+        {'message': 'Callback received successfully.'},
+        status=200
     )

@@ -6,14 +6,21 @@ from django.utils import timezone
 
 from rest_framework import serializers
 
-from accounts.models import User
 from products.models import Product, BulkPricingTier
 from suppliers.models import SupplierProfile
 
-from .models import PurchasingGroup, GroupProduct
+from .models import (
+    PurchasingGroup,
+    GroupProduct,
+    GroupMembership,
+    MembershipItem,
+)
+
 from .validators import (
     validate_group_supplier,
     validate_group_product,
+    validate_membership_trader,
+    validate_membership_item,
 )
 
 
@@ -47,19 +54,38 @@ class GroupProductInputSerializer(serializers.Serializer):
 
 class GroupProductReadSerializer(serializers.ModelSerializer):
 
+    product_name = serializers.CharField(
+        source='product.name',
+        read_only=True
+    )
+
     product_unit = serializers.CharField(
         source='product.unit',
         read_only=True
     )
 
+    total_quantity = serializers.IntegerField(
+        read_only=True
+    )
+
+    target_reached = serializers.BooleanField(
+        read_only=True
+    )
+
     class Meta:
         model = GroupProduct
+
         fields = [
             'id',
+            'product_name',
             'product_unit',
             'unit_price',
             'minimum_order_quantity',
+            'target_quantity',
+            'total_quantity',
+            'target_reached',
         ]
+
         read_only_fields = fields
 
 
@@ -92,7 +118,7 @@ class PurchasingGroupSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    # Legacy fields retained for compatibility.
+    # Legacy field retained for compatibility.
     product_name = serializers.CharField(
         source='product.name',
         read_only=True
@@ -250,17 +276,6 @@ class PurchasingGroupSerializer(serializers.ModelSerializer):
         return purchasing_group
 
 
-from .models import (
-    GroupMembership,
-    MembershipItem,
-)
-
-from .validators import (
-    validate_membership_trader,
-    validate_membership_item,
-)
-
-
 class MembershipItemInputSerializer(serializers.Serializer):
     """
     Accept an individual product selection and quantity.
@@ -293,26 +308,82 @@ class GroupMembershipSerializer(serializers.ModelSerializer):
 
     selected_items = serializers.SerializerMethodField()
 
+    # Purchasing group information for My Purchasing Groups.
+    purchasing_group_title = serializers.CharField(
+        source='purchasing_group.title',
+        read_only=True
+    )
+
+    fulfilment_method = serializers.CharField(
+        source='purchasing_group.fulfilment_method',
+        read_only=True
+    )
+
+    delivery_location = serializers.CharField(
+        source='purchasing_group.delivery_location',
+        read_only=True
+    )
+
+    closing_date = serializers.DateTimeField(
+        source='purchasing_group.closing_date',
+        read_only=True
+    )
+
+    # Additional fields used to determine who can close a group.
+    group_status = serializers.CharField(
+        source='purchasing_group.status',
+        read_only=True
+    )
+
+    group_creator_id = serializers.SerializerMethodField()
+
+    group_supplier_owner_id = serializers.SerializerMethodField()
+
     class Meta:
         model = GroupMembership
 
         fields = [
             'id',
             'purchasing_group',
+            'purchasing_group_title',
             'trader_username',
             'items',
             'selected_items',
+            'fulfilment_method',
+            'delivery_location',
+            'closing_date',
+            'group_status',
+            'group_creator_id',
+            'group_supplier_owner_id',
             'status',
             'joined_at',
         ]
 
         read_only_fields = [
             'id',
+            'purchasing_group_title',
             'trader_username',
             'selected_items',
+            'fulfilment_method',
+            'delivery_location',
+            'closing_date',
+            'group_status',
+            'group_creator_id',
+            'group_supplier_owner_id',
             'status',
             'joined_at',
         ]
+
+    def get_group_creator_id(self, obj):
+        return obj.purchasing_group.created_by_id
+
+    def get_group_supplier_owner_id(self, obj):
+        supplier = obj.purchasing_group.supplier
+
+        if supplier is None:
+            return None
+
+        return supplier.user_id
 
     def get_selected_items(self, obj):
         return [
@@ -320,7 +391,12 @@ class GroupMembershipSerializer(serializers.ModelSerializer):
                 'id': item.id,
                 'group_product_id': item.group_product_id,
                 'product_name': item.group_product.product.name,
+                'product_unit': item.group_product.product.unit,
                 'quantity': item.quantity,
+                'unit_price': item.group_product.unit_price,
+                'subtotal': (
+                    item.quantity * item.group_product.unit_price
+                ),
             }
             for item in obj.items.select_related(
                 'group_product__product'

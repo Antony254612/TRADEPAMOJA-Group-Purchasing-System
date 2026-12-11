@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Brand from '../components/Brand';
+import './Login.css';
 
 function Login() {
     const navigate = useNavigate();
@@ -18,10 +20,10 @@ function Login() {
     const handleChange = (event) => {
         const { name, value } = event.target;
 
-        setFormData({
-            ...formData,
+        setFormData((previousData) => ({
+            ...previousData,
             [name]: value,
-        });
+        }));
     };
 
     const handleSubmit = async (event) => {
@@ -31,9 +33,16 @@ function Login() {
         setLoading(true);
 
         try {
-            await login(formData.username, formData.password);
+            const loggedInUser = await login(
+                formData.username,
+                formData.password
+            );
 
-            navigate('/dashboard');
+            if (loggedInUser.role === 'SUPPLIER') {
+                navigate('/supplier-dashboard');
+            } else {
+                navigate('/dashboard');
+            }
         } catch (err) {
             console.error('Login error:', err);
 
@@ -50,90 +59,148 @@ function Login() {
     };
 
     return (
-        <div className="container mt-5 mb-5">
-            <div className="row justify-content-center">
-                <div className="col-md-7 col-lg-5">
+        <main className="login-page">
+            <div className="login-topbar">
+                <Brand to="/" size="normal" />
+                <Link to="/" className="login-home-link">
+                    Back to home
+                </Link>
+            </div>
 
-                    <div className="card shadow-sm">
-                        <div className="card-body p-4">
+            <div className="login-main">
+                <section className="login-panel">
+                    <div className="login-heading">
+                        <span className="login-eyebrow">
+                            YOUR TRADING COMMUNITY
+                        </span>
 
-                            <h2 className="text-center mb-2">
-                                Welcome Back
-                            </h2>
+                        <h1>Welcome back.</h1>
 
-                            <p className="text-center text-muted mb-4">
-                                Log in to your TradePamoja account.
-                            </p>
+                        <p>
+                            Sign in to continue accessing better prices,
+                            collective purchasing and your TradePamoja account.
+                        </p>
+                    </div>
 
-                            {error && (
-                                <div className="alert alert-danger">
-                                    {error}
-                                </div>
+                    {error && (
+                        <div className="login-error" role="alert">
+                            <span className="login-error-icon">!</span>
+                            <span>{error}</span>
+                        </div>
+                    )}
+
+                    <form onSubmit={handleSubmit} className="login-form">
+                        <div className="login-field">
+                            <label htmlFor="username">Username</label>
+
+                            <input
+                                id="username"
+                                type="text"
+                                name="username"
+                                placeholder="Enter your username"
+                                value={formData.username}
+                                onChange={handleChange}
+                                autoComplete="username"
+                                required
+                            />
+                        </div>
+
+                        <div className="login-field">
+                            <label htmlFor="password">Password</label>
+
+                            <input
+                                id="password"
+                                type="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                autoComplete="current-password"
+                                required
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="login-submit"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <span className="login-spinner" />
+                                    Signing you in...
+                                </>
+                            ) : (
+                                <>
+                                    Log in to your account
+                                    <span aria-hidden="true">→</span>
+                                </>
                             )}
+                        </button>
+                    </form>
 
-                            <form onSubmit={handleSubmit}>
+                    <div className="login-register">
+                        <span>New to TradePamoja?</span>
+                        <Link to="/register">Create an account</Link>
+                    </div>
 
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Username
-                                    </label>
+                    <div className="login-security">
+                        <span aria-hidden="true">✓</span>
+                        Secure access to your trading account
+                    </div>
+                </section>
 
-                                    <input
-                                        type="text"
-                                        name="username"
-                                        className="form-control"
-                                        placeholder="Enter your username"
-                                        value={formData.username}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
+                <aside className="login-showcase">
+                    <div className="login-showcase-content">
+                        <div className="login-showcase-brand">
+                            <Brand to="/" size="large" />
+                        </div>
 
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Password
-                                    </label>
+                        <span className="login-showcase-label">
+                            BUY TOGETHER. SAVE TOGETHER.
+                        </span>
 
-                                    <input
-                                        type="password"
-                                        name="password"
-                                        className="form-control"
-                                        placeholder="Enter your password"
-                                        value={formData.password}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
+                        <h2>
+                            Stronger traders.
+                            <br />
+                            Better buying power.
+                        </h2>
 
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary w-100"
-                                    disabled={loading}
-                                >
-                                    {loading ? 'Logging in...' : 'Log In'}
-                                </button>
+                        <p>
+                            Join other traders, combine your purchasing power
+                            and access better wholesale prices through
+                            collective buying.
+                        </p>
 
-                            </form>
+                        <div className="login-benefits">
+                            <div>
+                                <span className="login-benefit-check">✓</span>
+                                <span>Access collective purchasing groups</span>
+                            </div>
 
-                            <p className="text-center mt-4 mb-0">
-                                Don't have an account?{' '}
-                                <Link to="/register">
-                                    Register here
-                                </Link>
-                            </p>
+                            <div>
+                                <span className="login-benefit-check">✓</span>
+                                <span>Discover products from suppliers</span>
+                            </div>
 
-                            <p className="text-center mt-3 mb-0">
-                                <Link to="/">
-                                    Back to Home
-                                </Link>
-                            </p>
-
+                            <div>
+                                <span className="login-benefit-check">✓</span>
+                                <span>Manage orders and payments easily</span>
+                            </div>
                         </div>
                     </div>
 
-                </div>
+                    <div className="login-showcase-footer">
+                        <span>TRADEPAMOJA</span>
+                        <span>POWERED BY COLLECTIVE BUYING</span>
+                    </div>
+                </aside>
             </div>
-        </div>
+
+            <footer className="login-footer">
+                © {new Date().getFullYear()} TradePamoja. All rights reserved.
+            </footer>
+        </main>
     );
 }
 

@@ -1,0 +1,450 @@
+
+.suppliers-page {
+    min-height: 100vh;
+    background: #f5f6ef;
+    color: #18352b;
+    font-family: Arial, sans-serif;
+}
+
+/* Header navigation */
+
+.suppliers-header {
+    min-height: 76px;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #142f26;
+    color: #fff;
+}
+
+.suppliers-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.suppliers-brand-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #d9f39b;
+    color: #18352b;
+    font-size: 21px;
+}
+
+.suppliers-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.suppliers-nav a {
+    color: #dce8df;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.suppliers-nav a:hover,
+.suppliers-nav a.active {
+    color: #d9f39b;
+}
+
+/* Main content */
+
+.suppliers-content {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 48px 28px 70px;
+}
+
+.suppliers-intro {
+    margin-bottom: 34px;
+}
+
+.suppliers-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 7px 13px;
+    border-radius: 30px;
+    background: #e7efd9;
+    color: #416044;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.suppliers-intro h1 {
+    margin: 0 0 12px;
+    color: #18352b;
+    font-size: 34px;
+    font-weight: 750;
+}
+
+.suppliers-intro p {
+    margin: 0;
+    color: #69766d;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Supplier cards */
+
+.suppliers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.supplier-card {
+    padding: 26px;
+    border: 1px solid #e1e5d9;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(24, 53, 43, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.supplier-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(24, 53, 43, 0.09);
+}
+
+.supplier-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.supplier-icon {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: #edf3df;
+    color: #365b43;
+    font-size: 24px;
+}
+
+.supplier-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #e9f4df;
+    color: #38613d;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.supplier-verified-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5b9b55;
+}
+
+.supplier-card h2 {
+    margin: 0 0 12px;
+    color: #1b392e;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.supplier-description {
+    min-height: 48px;
+    margin: 0 0 23px;
+    color: #748078;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.supplier-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding-top: 17px;
+    border-top: 1px solid #edf0e9;
+}
+
+.supplier-location-icon {
+    color: #66836b;
+    font-size: 17px;
+}
+
+.supplier-location-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #89928a;
+    font-size: 11px;
+}
+
+.supplier-location strong {
+    color: #344c3f;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Loading, errors and empty state */
+
+.suppliers-message {
+    padding: 45px 20px;
+    border: 1px solid #e1e5d9;
+    border-radius: 16px;
+    background: #fff;
+    color: #68766c;
+    text-align: center;
+}
+
+.suppliers-message h3 {
+    margin-bottom: 10px;
+    color: #1b392e;
+}
+
+.suppliers-spinner {
+    width: 35px;
+    height: 35px;
+    margin: 0 auto 15px;
+    border: 4px solid #e4ebdd;
+    border-top-color: #315c43;
+    border-radius: 50%;
+    animation: suppliers-spin 0.8s linear infinite;
+}
+
+@keyframes suppliers-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.suppliers-error {
+    color: #a23d35;
+    background: #fff5f3;
+    border-color: #f0d4cf;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .suppliers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .suppliers-header {
+        padding: 15px 20px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .suppliers-nav {
+        width: 100%;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .suppliers-nav a {
+        font-size: 12px;
+    }
+
+    .suppliers-content {
+        padding: 32px 18px 50px;
+    }
+
+    .suppliers-intro h1 {
+        font-size: 27px;
+    }
+
+    .suppliers-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Search and results toolbar */
+
+.suppliers-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.suppliers-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 520px);
+    min-height: 48px;
+    padding: 0 15px;
+    border: 1px solid #dfe5d9;
+    border-radius: 11px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.suppliers-search:focus-within {
+    border-color: #668b58;
+    box-shadow: 0 0 0 3px rgba(102, 139, 88, 0.12);
+}
+
+.suppliers-search-icon {
+    color: #66836b;
+    font-size: 23px;
+}
+
+.suppliers-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #18352b;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.suppliers-search input::placeholder {
+    color: #9aa49b;
+}
+
+.suppliers-clear-search {
+    border: none;
+    background: transparent;
+    color: #718075;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.suppliers-results-count {
+    margin: 0;
+    color: #778279;
+    font-size: 12px;
+}
+
+.suppliers-results-count strong {
+    color: #315c43;
+}
+
+/* Improved message states */
+
+.suppliers-message-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 15px;
+    border-radius: 14px;
+    background: #edf3df;
+    color: #365b43;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.suppliers-retry-button {
+    margin-top: 20px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 9px;
+    background: #244d38;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.suppliers-retry-button:hover {
+    background: #183a2a;
+    transform: translateY(-1px);
+}
+
+.suppliers-retry-button:focus-visible,
+.suppliers-clear-search:focus-visible {
+    outline: 3px solid #a5c879;
+    outline-offset: 3px;
+}
+
+/* Card refinements */
+
+.supplier-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.supplier-description {
+    overflow-wrap: anywhere;
+}
+
+.supplier-location {
+    margin-top: auto;
+}
+
+.supplier-location strong {
+    overflow-wrap: anywhere;
+}
+
+/* Responsive refinements */
+
+@media (max-width: 1050px) {
+    .suppliers-header {
+        padding: 15px 4%;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .suppliers-nav {
+        width: 100%;
+        gap: 20px;
+        overflow-x: auto;
+        padding: 5px 0 10px;
+    }
+}
+
+@media (max-width: 650px) {
+    .suppliers-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .suppliers-search {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .suppliers-results-count {
+        text-align: right;
+    }
+
+    .supplier-card {
+        min-height: 260px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .supplier-card,
+    .suppliers-retry-button {
+        transition: none;
+    }
+
+    .supplier-card:hover,
+    .suppliers-retry-button:hover {
+        transform: none;
+    }
+}

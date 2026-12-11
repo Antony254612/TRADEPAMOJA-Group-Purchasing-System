@@ -23,7 +23,7 @@ from purchasing.models import (
 )
 from orders.models import Order, OrderAllocation
 from payments.models import Payment, MPesaCallback
-from payments.daraja import DarajaError
+from payments.daraja import DarajaError, DarajaUncertainError
 from payments.services import (
     initiate_mpesa_stk_push,
     retry_pending_mpesa_callbacks,
@@ -32,15 +32,15 @@ from payments.services import (
 
 class MPesaCallbackTests(TestCase):
     """
-    Automated tests for the M-Pesa callback endpoint.
+    Tests for asynchronous M-Pesa callback persistence and processing.
 
     All Daraja requests are mocked.
     No real Safaricom requests or payments are made.
     """
 
     def setUp(self):
+        self.client = APIClient()
 
-        # 1. Create trader
         self.trader = User.objects.create_user(
             username='test_trader',
             email='trader@example.com',
@@ -48,7 +48,6 @@ class MPesaCallbackTests(TestCase):
             role=User.Role.TRADER
         )
 
-        # 2. Create supplier
         self.supplier_user = User.objects.create_user(
             username='test_supplier',
             email='supplier@example.com',
@@ -67,7 +66,6 @@ class MPesaCallbackTests(TestCase):
             is_verified=True
         )
 
-        # 3. Create product
         self.product = Product.objects.create(
             supplier=self.supplier,
             name='Test Maize Flour',
@@ -79,7 +77,6 @@ class MPesaCallbackTests(TestCase):
             is_available=True
         )
 
-        # 4. Create purchasing group
         self.group = PurchasingGroup.objects.create(
             created_by=self.trader,
             supplier=self.supplier,
@@ -91,7 +88,6 @@ class MPesaCallbackTests(TestCase):
             status=PurchasingGroup.Status.CONFIRMED
         )
 
-        # 5. Create group product
         self.group_product = GroupProduct.objects.create(
             purchasing_group=self.group,
             product=self.product,
@@ -100,7 +96,6 @@ class MPesaCallbackTests(TestCase):
             minimum_order_quantity=1
         )
 
-        # 6. Create group membership
         self.membership = GroupMembership.objects.create(
             purchasing_group=self.group,
             trader=self.trader,
@@ -108,7 +103,6 @@ class MPesaCallbackTests(TestCase):
             status=GroupMembership.Status.ACTIVE
         )
 
-        # 7. Create supplier order
         self.order = Order.objects.create(
             purchasing_group=self.group,
             supplier=self.supplier,
@@ -117,7 +111,6 @@ class MPesaCallbackTests(TestCase):
             supplier_approved_at=timezone.now()
         )
 
-        # 8. Create trader allocation
         self.allocation = OrderAllocation.objects.create(
             order=self.order,
             membership=self.membership,
@@ -126,7 +119,6 @@ class MPesaCallbackTests(TestCase):
             total_amount_due=Decimal('100.00')
         )
 
-        # 9. Create pending M-Pesa payment
         self.checkout_request_id = 'ws_CO_TEST123456'
         self.merchant_request_id = 'merchant_TEST123'
 
@@ -144,9 +136,9 @@ class MPesaCallbackTests(TestCase):
 
         self.callback_url = reverse('mpesa-callback')
 
-    # ------------------------------------------------------
-    # Helper methods
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Helpers
+    # --------------------------------------------------
 
     def make_callback_payload(
         self,
@@ -156,7 +148,6 @@ class MPesaCallbackTests(TestCase):
         phone='254712345678',
         include_metadata=True
     ):
-
         callback = {
             'MerchantRequestID': self.merchant_request_id,
             'CheckoutRequestID': self.checkout_request_id,
@@ -167,18 +158,9 @@ class MPesaCallbackTests(TestCase):
         if include_metadata:
             callback['CallbackMetadata'] = {
                 'Item': [
-                    {
-                        'Name': 'Amount',
-                        'Value': amount
-                    },
-                    {
-                        'Name': 'MpesaReceiptNumber',
-                        'Value': receipt
-                    },
-                    {
-                        'Name': 'PhoneNumber',
-                        'Value': phone
-                    }
+                    {'Name': 'Amount', 'Value': amount},
+                    {'Name': 'MpesaReceiptNumber', 'Value': receipt},
+                    {'Name': 'PhoneNumber', 'Value': phone}
                 ]
             }
 
@@ -189,7 +171,6 @@ class MPesaCallbackTests(TestCase):
         }
 
     def make_query_result(self, result_code=0):
-
         return {
             'ResponseCode': '0',
             'ResponseDescription': (
@@ -202,36 +183,99 @@ class MPesaCallbackTests(TestCase):
         }
 
     def send_callback(self, payload):
-
         return self.client.post(
             self.callback_url,
             data=json.dumps(payload),
             content_type='application/json'
         )
 
-    # ------------------------------------------------------
-    # Test 1: Successful payment and callback persistence
-    # ------------------------------------------------------
+    def make_callback_due(self, callback_record):
+        callback_record.next_attempt_at = (
+            timezone.now() - timedelta(minutes=1)
+        )
+        callback_record.save(update_fields=['next_attempt_at'])
 
-    @patch('payments.views.query_stk_push')
-    def test_successful_payment_completes_payment(
-        self,
-        mock_query
-    ):
+    def process_callback(self, query_result=None):
+        """
+        Run the background retry service against the stored callback.
+        """
+        if query_result is None:
+            query_result = self.make_query_result()
 
-        mock_query.return_value = self.make_query_result(
-            result_code=0
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
         )
 
-        payload = self.make_callback_payload(
-            result_code=0
+        self.make_callback_due(callback_record)
+
+        with patch(
+            'payments.services.query_stk_push',
+            return_value=query_result
+        ) as mock_query:
+            retry_pending_mpesa_callbacks(
+                self.checkout_request_id
+            )
+
+        return mock_query
+
+    # --------------------------------------------------
+    # Test 1: Callback endpoint persists without processing
+    # --------------------------------------------------
+
+    def test_callback_is_persisted_without_synchronous_processing(self):
+        response = self.send_callback(
+            self.make_callback_payload()
         )
 
-        response = self.send_callback(payload)
+        self.assertEqual(response.status_code, 200)
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
+
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.RECEIVED
+        )
+
+        self.assertEqual(callback_record.attempt_count, 0)
+
+        self.payment.refresh_from_db()
+
+        self.assertEqual(
+            self.payment.status,
+            Payment.Status.PENDING
+        )
+
+        self.assertIsNone(
+            self.payment.transaction_reference
+        )
+
+    # --------------------------------------------------
+    # Test 2: Successful payment
+    # --------------------------------------------------
+
+    def test_successful_payment_completes_after_background_verification(self):
+        response = self.send_callback(
+            self.make_callback_payload()
+        )
 
         self.assertEqual(response.status_code, 200)
 
         self.payment.refresh_from_db()
+
+        self.assertEqual(
+            self.payment.status,
+            Payment.Status.PENDING
+        )
+
+        mock_query = self.process_callback()
+
+        self.payment.refresh_from_db()
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
 
         self.assertEqual(
             self.payment.status,
@@ -245,8 +289,8 @@ class MPesaCallbackTests(TestCase):
 
         self.assertIsNotNone(self.payment.paid_at)
 
-        callback_record = MPesaCallback.objects.get(
-            checkout_request_id=self.checkout_request_id
+        self.assertFalse(
+            self.payment.reconciliation_required
         )
 
         self.assertEqual(
@@ -254,34 +298,35 @@ class MPesaCallbackTests(TestCase):
             MPesaCallback.Status.PROCESSED
         )
 
+        self.assertIsNotNone(callback_record.processed_at)
+
         mock_query.assert_called_once_with(
             self.checkout_request_id
         )
 
-    # ------------------------------------------------------
-    # Test 2: Failed payment
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 3: Failed payment
+    # --------------------------------------------------
 
-    @patch('payments.views.query_stk_push')
-    def test_failed_payment_is_marked_failed(
-        self,
-        mock_query
-    ):
-
-        mock_query.return_value = self.make_query_result(
-            result_code=1032
+    def test_failed_payment_is_marked_failed_after_verification(self):
+        response = self.send_callback(
+            self.make_callback_payload(
+                result_code=1032,
+                include_metadata=False
+            )
         )
-
-        payload = self.make_callback_payload(
-            result_code=1032,
-            include_metadata=False
-        )
-
-        response = self.send_callback(payload)
 
         self.assertEqual(response.status_code, 200)
 
+        self.process_callback(
+            self.make_query_result(result_code=1032)
+        )
+
         self.payment.refresh_from_db()
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
 
         self.assertEqual(
             self.payment.status,
@@ -294,60 +339,77 @@ class MPesaCallbackTests(TestCase):
 
         self.assertIsNone(self.payment.paid_at)
 
-    # ------------------------------------------------------
-    # Test 3: Inconsistent callback and query results
-    # ------------------------------------------------------
-
-    @patch('payments.views.query_stk_push')
-    def test_inconsistent_results_keep_payment_pending(
-        self,
-        mock_query
-    ):
-
-        mock_query.return_value = self.make_query_result(
-            result_code=1032
+        self.assertFalse(
+            self.payment.reconciliation_required
         )
 
-        payload = self.make_callback_payload(
-            result_code=0
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.PROCESSED
         )
 
-        response = self.send_callback(payload)
+    # --------------------------------------------------
+    # Test 4: Inconsistent callback and query results
+    # --------------------------------------------------
 
-        self.assertEqual(response.status_code, 503)
+    def test_inconsistent_results_keep_payment_pending(self):
+        response = self.send_callback(
+            self.make_callback_payload(result_code=0)
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.process_callback(
+            self.make_query_result(result_code=1032)
+        )
 
         self.payment.refresh_from_db()
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
 
         self.assertEqual(
             self.payment.status,
             Payment.Status.PENDING
         )
 
+        self.assertTrue(
+            self.payment.reconciliation_required
+        )
+
         self.assertIsNone(
             self.payment.transaction_reference
         )
 
-    # ------------------------------------------------------
-    # Test 4: Duplicate callback
-    # ------------------------------------------------------
-
-    @patch('payments.views.query_stk_push')
-    def test_duplicate_callback_does_not_process_payment_twice(
-        self,
-        mock_query
-    ):
-
-        mock_query.return_value = self.make_query_result(
-            result_code=0
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.RECEIVED
         )
 
-        payload = self.make_callback_payload(
-            result_code=0
-        )
+        self.assertTrue(callback_record.last_error)
+
+    # --------------------------------------------------
+    # Test 5: Duplicate callback
+    # --------------------------------------------------
+
+    def test_duplicate_callback_does_not_create_duplicate_records(self):
+        payload = self.make_callback_payload()
 
         first_response = self.send_callback(payload)
+        second_response = self.send_callback(payload)
 
         self.assertEqual(first_response.status_code, 200)
+        self.assertEqual(second_response.status_code, 200)
+
+        self.assertEqual(
+            MPesaCallback.objects.filter(
+                checkout_request_id=self.checkout_request_id
+            ).count(),
+            1
+        )
+
+        self.process_callback()
 
         self.payment.refresh_from_db()
 
@@ -358,9 +420,9 @@ class MPesaCallbackTests(TestCase):
 
         first_paid_at = self.payment.paid_at
 
-        second_response = self.send_callback(payload)
+        third_response = self.send_callback(payload)
 
-        self.assertEqual(second_response.status_code, 200)
+        self.assertEqual(third_response.status_code, 200)
 
         self.payment.refresh_from_db()
 
@@ -374,8 +436,6 @@ class MPesaCallbackTests(TestCase):
             first_paid_at
         )
 
-        mock_query.assert_called_once()
-
         self.assertEqual(
             MPesaCallback.objects.filter(
                 checkout_request_id=self.checkout_request_id
@@ -383,113 +443,141 @@ class MPesaCallbackTests(TestCase):
             1
         )
 
-    # ------------------------------------------------------
-    # Test 5: Missing callback metadata
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 6: Missing callback metadata
+    # --------------------------------------------------
 
-    @patch('payments.views.query_stk_push')
-    def test_missing_metadata_keeps_payment_pending(
-        self,
-        mock_query
-    ):
-
-        mock_query.return_value = self.make_query_result(
-            result_code=0
+    def test_missing_metadata_keeps_payment_pending_and_flags_reconciliation(self):
+        response = self.send_callback(
+            self.make_callback_payload(
+                include_metadata=False
+            )
         )
 
-        payload = self.make_callback_payload(
-            result_code=0,
-            include_metadata=False
-        )
+        self.assertEqual(response.status_code, 200)
 
-        response = self.send_callback(payload)
-
-        self.assertEqual(response.status_code, 400)
+        self.process_callback()
 
         self.payment.refresh_from_db()
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
 
         self.assertEqual(
             self.payment.status,
             Payment.Status.PENDING
         )
 
-    # ------------------------------------------------------
-    # Test 6: Incorrect payment amount
-    # ------------------------------------------------------
-
-    @patch('payments.views.query_stk_push')
-    def test_incorrect_amount_keeps_payment_pending(
-        self,
-        mock_query
-    ):
-
-        mock_query.return_value = self.make_query_result(
-            result_code=0
+        self.assertTrue(
+            self.payment.reconciliation_required
         )
 
-        payload = self.make_callback_payload(
-            result_code=0,
-            amount=150
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.FAILED
         )
 
-        response = self.send_callback(payload)
+    # --------------------------------------------------
+    # Test 7: Incorrect payment amount
+    # --------------------------------------------------
 
-        self.assertEqual(response.status_code, 400)
+    def test_incorrect_amount_keeps_payment_pending(self):
+        response = self.send_callback(
+            self.make_callback_payload(amount=150)
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.process_callback()
 
         self.payment.refresh_from_db()
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
 
         self.assertEqual(
             self.payment.status,
             Payment.Status.PENDING
+        )
+
+        self.assertTrue(
+            self.payment.reconciliation_required
         )
 
         self.assertIsNone(
             self.payment.transaction_reference
         )
 
-    # ------------------------------------------------------
-    # Test 7: Incorrect phone number
-    # ------------------------------------------------------
-
-    @patch('payments.views.query_stk_push')
-    def test_incorrect_phone_keeps_payment_pending(
-        self,
-        mock_query
-    ):
-
-        mock_query.return_value = self.make_query_result(
-            result_code=0
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.FAILED
         )
 
-        payload = self.make_callback_payload(
-            result_code=0,
-            phone='254722222222'
+    # --------------------------------------------------
+    # Test 8: Incorrect phone number
+    # --------------------------------------------------
+
+    def test_incorrect_phone_keeps_payment_pending(self):
+        response = self.send_callback(
+            self.make_callback_payload(
+                phone='254722222222'
+            )
         )
 
-        response = self.send_callback(payload)
+        self.assertEqual(response.status_code, 200)
 
-        self.assertEqual(response.status_code, 400)
+        self.process_callback()
 
         self.payment.refresh_from_db()
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
 
         self.assertEqual(
             self.payment.status,
             Payment.Status.PENDING
         )
 
-    # ------------------------------------------------------
-    # Test 8: Unknown checkout request ID is stored
-    # ------------------------------------------------------
-
-    @patch('payments.views.query_stk_push')
-    def test_unknown_checkout_request_is_stored_as_unmatched(
-        self,
-        mock_query
-    ):
-
-        payload = self.make_callback_payload(
-            result_code=0
+        self.assertTrue(
+            self.payment.reconciliation_required
         )
+
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.FAILED
+        )
+
+    # --------------------------------------------------
+    # Test 9: Kenyan phone number normalization
+    # --------------------------------------------------
+
+    def test_phone_number_with_leading_zero_matches_stored_phone(self):
+        response = self.send_callback(
+            self.make_callback_payload(
+                phone='0712345678'
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.process_callback()
+
+        self.payment.refresh_from_db()
+
+        self.assertEqual(
+            self.payment.status,
+            Payment.Status.COMPLETED
+        )
+
+    # --------------------------------------------------
+    # Test 10: Unknown checkout request
+    # --------------------------------------------------
+
+    def test_unknown_checkout_request_is_marked_unmatched_by_worker(self):
+        payload = self.make_callback_payload()
 
         payload['Body']['stkCallback'][
             'CheckoutRequestID'
@@ -505,6 +593,25 @@ class MPesaCallbackTests(TestCase):
 
         self.assertEqual(
             callback_record.status,
+            MPesaCallback.Status.RECEIVED
+        )
+
+        callback_record.next_attempt_at = (
+            timezone.now() - timedelta(minutes=1)
+        )
+        callback_record.save(update_fields=['next_attempt_at'])
+
+        with patch(
+            'payments.services.query_stk_push'
+        ) as mock_query:
+            retry_pending_mpesa_callbacks(
+                'UNKNOWN_CHECKOUT_ID'
+            )
+
+        callback_record.refresh_from_db()
+
+        self.assertEqual(
+            callback_record.status,
             MPesaCallback.Status.UNMATCHED
         )
 
@@ -512,24 +619,21 @@ class MPesaCallbackTests(TestCase):
 
         mock_query.assert_not_called()
 
-    # ------------------------------------------------------
-    # Test 9: Early callback is retried after payment IDs are saved
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 11: Early callback
+    # --------------------------------------------------
 
     @patch('payments.services.query_stk_push')
     def test_early_callback_is_retried_after_payment_identifiers_are_saved(
         self,
         mock_query
     ):
-
-        # Simulate the STK Push response not yet being saved.
         self.payment.checkout_request_id = None
         self.payment.save(update_fields=['checkout_request_id'])
 
-        # M-Pesa sends the callback before the payment IDs are saved.
-        payload = self.make_callback_payload(result_code=0)
-
-        response = self.send_callback(payload)
+        response = self.send_callback(
+            self.make_callback_payload()
+        )
 
         self.assertEqual(response.status_code, 200)
 
@@ -539,21 +643,23 @@ class MPesaCallbackTests(TestCase):
 
         self.assertEqual(
             callback_record.status,
-            MPesaCallback.Status.UNMATCHED
+            MPesaCallback.Status.RECEIVED
         )
 
-        # Simulate the STK Push response arriving and being saved.
         self.payment.checkout_request_id = self.checkout_request_id
         self.payment.save(update_fields=['checkout_request_id'])
 
-        mock_query.return_value = self.make_query_result(
-            result_code=0
+        mock_query.return_value = self.make_query_result()
+
+        callback_record.next_attempt_at = (
+            timezone.now() - timedelta(minutes=1)
+        )
+        callback_record.save(update_fields=['next_attempt_at'])
+
+        retry_pending_mpesa_callbacks(
+            self.checkout_request_id
         )
 
-        # Retry the previously unmatched callback.
-        retry_pending_mpesa_callbacks(self.checkout_request_id)
-
-        # Verify that the payment and callback were processed.
         self.payment.refresh_from_db()
         callback_record.refresh_from_db()
 
@@ -578,82 +684,184 @@ class MPesaCallbackTests(TestCase):
             self.checkout_request_id
         )
 
-    # ------------------------------------------------------
-    # Test 10: Daraja query unavailable
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 12: Daraja query unavailable
+    # --------------------------------------------------
 
     @patch(
-        'payments.views.query_stk_push',
-        side_effect=DarajaError(
-            'Daraja temporarily unavailable'
-        )
+        'payments.services.query_stk_push',
+        side_effect=DarajaError('Daraja temporarily unavailable')
     )
     def test_daraja_query_failure_keeps_payment_pending(
         self,
         mock_query
     ):
-
-        payload = self.make_callback_payload(
-            result_code=0
+        response = self.send_callback(
+            self.make_callback_payload()
         )
 
-        response = self.send_callback(payload)
+        self.assertEqual(response.status_code, 200)
 
-        self.assertEqual(response.status_code, 503)
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
+
+        self.make_callback_due(callback_record)
+
+        retry_pending_mpesa_callbacks(
+            self.checkout_request_id
+        )
 
         self.payment.refresh_from_db()
+        callback_record.refresh_from_db()
 
         self.assertEqual(
             self.payment.status,
             Payment.Status.PENDING
         )
 
-        mock_query.assert_called_once()
-
-    @patch('payments.services.query_stk_push')
-    @patch(
-        'payments.views.query_stk_push',
-        side_effect=DarajaError('Daraja temporarily unavailable')
-    )
-    def test_management_command_retries_callback_after_query_failure(
-        self,
-        mock_initial_query,
-        mock_retry_query
-    ):
-        mock_retry_query.return_value = self.make_query_result()
-
-        response = self.send_callback(self.make_callback_payload())
-        self.assertEqual(response.status_code, 503)
-
-        callback_record = MPesaCallback.objects.get(
-            checkout_request_id=self.checkout_request_id
+        self.assertTrue(
+            self.payment.reconciliation_required
         )
+
         self.assertEqual(
             callback_record.status,
             MPesaCallback.Status.RECEIVED
         )
-        self.payment.refresh_from_db()
-        self.assertEqual(self.payment.status, Payment.Status.PENDING)
 
-        call_command('retry_mpesa_callbacks', stdout=StringIO())
+        self.assertTrue(callback_record.last_error)
+
+        self.assertGreater(
+            callback_record.next_attempt_at,
+            timezone.now()
+        )
+
+        mock_query.assert_called_once_with(
+            self.checkout_request_id
+        )
+
+    # --------------------------------------------------
+    # Test 13: Management command retries callback
+    # --------------------------------------------------
+
+    @patch(
+        'payments.services.query_stk_push',
+        side_effect=DarajaError('Daraja temporarily unavailable')
+    )
+    def test_management_command_retries_callback_after_query_failure(
+        self,
+        mock_initial_query
+    ):
+        response = self.send_callback(
+            self.make_callback_payload()
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
+
+        self.make_callback_due(callback_record)
+
+        retry_pending_mpesa_callbacks(
+            self.checkout_request_id
+        )
 
         self.payment.refresh_from_db()
         callback_record.refresh_from_db()
-        self.assertEqual(self.payment.status, Payment.Status.COMPLETED)
+
+        self.assertEqual(
+            self.payment.status,
+            Payment.Status.PENDING
+        )
+
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.RECEIVED
+        )
+
+        mock_initial_query.assert_called_once_with(
+            self.checkout_request_id
+        )
+
+        callback_record.next_attempt_at = (
+            timezone.now() - timedelta(minutes=1)
+        )
+        callback_record.save(update_fields=['next_attempt_at'])
+
+        with patch(
+            'payments.services.query_stk_push',
+            return_value=self.make_query_result()
+        ) as mock_retry_query:
+            call_command(
+                'retry_mpesa_callbacks',
+                stdout=StringIO()
+            )
+
+        self.payment.refresh_from_db()
+        callback_record.refresh_from_db()
+
+        self.assertEqual(
+            self.payment.status,
+            Payment.Status.COMPLETED
+        )
+
         self.assertEqual(
             callback_record.status,
             MPesaCallback.Status.PROCESSED
         )
-        mock_initial_query.assert_called_once_with(self.checkout_request_id)
-        mock_retry_query.assert_called_once_with(self.checkout_request_id)
 
-    # ------------------------------------------------------
-    # Test 11: Transaction reference uniqueness
-    # ------------------------------------------------------
+        mock_retry_query.assert_called_once_with(
+            self.checkout_request_id
+        )
+
+    # --------------------------------------------------
+    # Test 14: Retry backoff
+    # --------------------------------------------------
+
+    @patch(
+        'payments.services.query_stk_push',
+        side_effect=DarajaError('Daraja temporarily unavailable')
+    )
+    def test_callback_retry_uses_exponential_backoff(
+        self,
+        mock_query
+    ):
+        self.send_callback(
+            self.make_callback_payload()
+        )
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
+
+        self.make_callback_due(callback_record)
+
+        before_attempt = timezone.now()
+
+        retry_pending_mpesa_callbacks(
+            self.checkout_request_id
+        )
+
+        callback_record.refresh_from_db()
+
+        self.assertEqual(callback_record.attempt_count, 1)
+
+        expected_earliest = before_attempt + timedelta(minutes=1)
+
+        self.assertGreaterEqual(
+            callback_record.next_attempt_at,
+            expected_earliest - timedelta(seconds=2)
+        )
+
+        mock_query.assert_called_once()
+
+    # --------------------------------------------------
+    # Test 15: Duplicate transaction receipt
+    # --------------------------------------------------
 
     def test_transaction_reference_must_be_unique(self):
-
-        # Multiple payments may have NULL receipt references.
         another_payment = Payment.objects.create(
             order=self.order,
             allocation=self.allocation,
@@ -669,11 +877,9 @@ class MPesaCallbackTests(TestCase):
         self.assertIsNone(self.payment.transaction_reference)
         self.assertIsNone(another_payment.transaction_reference)
 
-        # Assign a receipt reference to the first payment.
         self.payment.transaction_reference = 'UNIQUE_RECEIPT123'
         self.payment.save(update_fields=['transaction_reference'])
 
-        # The database must reject a duplicate receipt reference.
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Payment.objects.create(
@@ -686,20 +892,62 @@ class MPesaCallbackTests(TestCase):
                     transaction_reference='UNIQUE_RECEIPT123'
                 )
 
+    # --------------------------------------------------
+    # Test 16: Receipt already used by another payment
+    # --------------------------------------------------
+
+    def test_callback_cannot_reuse_an_existing_receipt(self):
+        Payment.objects.create(
+            order=self.order,
+            allocation=self.allocation,
+            trader=self.trader,
+            amount=Decimal('50.00'),
+            payment_method=Payment.Method.MPESA,
+            status=Payment.Status.COMPLETED,
+            transaction_reference='TESTRECEIPT123',
+            phone_number='254712345678'
+        )
+
+        response = self.send_callback(
+            self.make_callback_payload()
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.process_callback()
+
+        self.payment.refresh_from_db()
+
+        callback_record = MPesaCallback.objects.get(
+            checkout_request_id=self.checkout_request_id
+        )
+
+        self.assertEqual(
+            self.payment.status,
+            Payment.Status.PENDING
+        )
+
+        self.assertTrue(
+            self.payment.reconciliation_required
+        )
+
+        self.assertEqual(
+            callback_record.status,
+            MPesaCallback.Status.FAILED
+        )
+
 
 class MPesaSTKPushAPITests(TestCase):
     """
-    Automated tests for the M-Pesa STK Push API.
+    Tests for M-Pesa STK Push initiation.
 
     Daraja requests are mocked.
     No real payments are initiated.
     """
 
     def setUp(self):
-
         self.client = APIClient()
 
-        # Create trader
         self.trader = User.objects.create_user(
             username='stk_trader',
             email='stk_trader@example.com',
@@ -707,7 +955,6 @@ class MPesaSTKPushAPITests(TestCase):
             role=User.Role.TRADER
         )
 
-        # Create another trader
         self.other_trader = User.objects.create_user(
             username='other_stk_trader',
             email='other_trader@example.com',
@@ -715,7 +962,6 @@ class MPesaSTKPushAPITests(TestCase):
             role=User.Role.TRADER
         )
 
-        # Create supplier
         self.supplier_user = User.objects.create_user(
             username='stk_supplier',
             email='stk_supplier@example.com',
@@ -734,7 +980,6 @@ class MPesaSTKPushAPITests(TestCase):
             is_verified=True
         )
 
-        # Create product
         self.product = Product.objects.create(
             supplier=self.supplier,
             name='STK Test Product',
@@ -746,7 +991,6 @@ class MPesaSTKPushAPITests(TestCase):
             is_available=True
         )
 
-        # Create purchasing group
         self.group = PurchasingGroup.objects.create(
             created_by=self.trader,
             supplier=self.supplier,
@@ -758,7 +1002,6 @@ class MPesaSTKPushAPITests(TestCase):
             status=PurchasingGroup.Status.CONFIRMED
         )
 
-        # Create group product
         self.group_product = GroupProduct.objects.create(
             purchasing_group=self.group,
             product=self.product,
@@ -767,7 +1010,6 @@ class MPesaSTKPushAPITests(TestCase):
             minimum_order_quantity=1
         )
 
-        # Create first trader membership
         self.membership = GroupMembership.objects.create(
             purchasing_group=self.group,
             trader=self.trader,
@@ -775,7 +1017,6 @@ class MPesaSTKPushAPITests(TestCase):
             status=GroupMembership.Status.ACTIVE
         )
 
-        # Create confirmed supplier order
         self.order = Order.objects.create(
             purchasing_group=self.group,
             supplier=self.supplier,
@@ -784,7 +1025,6 @@ class MPesaSTKPushAPITests(TestCase):
             supplier_approved_at=timezone.now()
         )
 
-        # Create first trader allocation
         self.allocation = OrderAllocation.objects.create(
             order=self.order,
             membership=self.membership,
@@ -794,6 +1034,10 @@ class MPesaSTKPushAPITests(TestCase):
         )
 
         self.url = reverse('mpesa-stk-push')
+
+    # --------------------------------------------------
+    # Test 17: Transaction description
+    # --------------------------------------------------
 
     @override_settings(
         MPESA_ENVIRONMENT='sandbox',
@@ -825,16 +1069,25 @@ class MPesaSTKPushAPITests(TestCase):
         )
 
         payload = mock_post.call_args.kwargs['json']
-        self.assertEqual(payload['TransactionDesc'], 'TradePamoja')
-        self.assertLessEqual(len(payload['TransactionDesc']), 13)
 
-    # ------------------------------------------------------
-    # Test 12: Successful STK Push initiation
-    # ------------------------------------------------------
+        self.assertEqual(
+            payload['TransactionDesc'],
+            'TradePamoja'
+        )
+
+        self.assertLessEqual(
+            len(payload['TransactionDesc']),
+            13
+        )
+
+        mock_get_access_token.assert_called_once()
+
+    # --------------------------------------------------
+    # Test 18: Successful STK Push API
+    # --------------------------------------------------
 
     @patch('payments.views.initiate_mpesa_stk_push')
     def test_trader_can_initiate_stk_push(self, mock_initiate):
-
         self.client.force_authenticate(user=self.trader)
 
         mock_initiate.return_value = {
@@ -842,6 +1095,7 @@ class MPesaSTKPushAPITests(TestCase):
             'checkout_request_id': 'ws_CO_TEST123',
             'merchant_request_id': 'merchant_TEST123',
             'status': 'PENDING',
+            'reconciliation_required': False,
             'message': 'STK Push request accepted.'
         }
 
@@ -857,6 +1111,11 @@ class MPesaSTKPushAPITests(TestCase):
 
         self.assertEqual(response.status_code, 202)
 
+        self.assertEqual(
+            response.data['payment_id'],
+            1
+        )
+
         mock_initiate.assert_called_once_with(
             allocation_id=self.allocation.id,
             trader=self.trader,
@@ -864,12 +1123,61 @@ class MPesaSTKPushAPITests(TestCase):
             phone_number='254712345678'
         )
 
-    # ------------------------------------------------------
-    # Test 13: Anonymous users cannot initiate payments
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 19: Uncertain STK Push outcome
+    # --------------------------------------------------
+
+    @patch(
+        'payments.views.initiate_mpesa_stk_push',
+        side_effect=DarajaUncertainError(
+            'The STK Push response could not be confirmed.',
+            987
+        )
+    )
+    def test_uncertain_stk_push_returns_accepted_with_reconciliation_warning(
+        self,
+        mock_initiate
+    ):
+        self.client.force_authenticate(user=self.trader)
+
+        response = self.client.post(
+            self.url,
+            {
+                'allocation_id': self.allocation.id,
+                'amount': '50.00',
+                'phone_number': '0712345678'
+            },
+            format='json'
+        )
+
+        self.assertEqual(response.status_code, 202)
+
+        self.assertEqual(
+            response.data['payment_id'],
+            987
+        )
+
+        self.assertEqual(
+            response.data['status'],
+            Payment.Status.PENDING
+        )
+
+        self.assertTrue(
+            response.data['reconciliation_required']
+        )
+
+        self.assertIn(
+            'Do not initiate another payment',
+            response.data['detail']
+        )
+
+        mock_initiate.assert_called_once()
+
+    # --------------------------------------------------
+    # Test 20: Anonymous user
+    # --------------------------------------------------
 
     def test_anonymous_user_cannot_initiate_stk_push(self):
-
         response = self.client.post(
             self.url,
             {
@@ -882,12 +1190,11 @@ class MPesaSTKPushAPITests(TestCase):
 
         self.assertEqual(response.status_code, 401)
 
-    # ------------------------------------------------------
-    # Test 14: Suppliers cannot initiate trader payments
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 21: Supplier cannot initiate
+    # --------------------------------------------------
 
     def test_supplier_cannot_initiate_stk_push(self):
-
         self.client.force_authenticate(user=self.supplier_user)
 
         response = self.client.post(
@@ -902,12 +1209,11 @@ class MPesaSTKPushAPITests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    # ------------------------------------------------------
-    # Test 15: Trader cannot pay another trader's allocation
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 22: Trader cannot pay another trader's allocation
+    # --------------------------------------------------
 
     def test_trader_cannot_pay_another_traders_allocation(self):
-
         other_membership = GroupMembership.objects.create(
             purchasing_group=self.group,
             trader=self.other_trader,
@@ -937,12 +1243,11 @@ class MPesaSTKPushAPITests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    # ------------------------------------------------------
-    # Test 16: Invalid Kenyan phone number is rejected
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 23: Invalid phone number
+    # --------------------------------------------------
 
     def test_invalid_phone_number_is_rejected(self):
-
         self.client.force_authenticate(user=self.trader)
 
         response = self.client.post(
@@ -957,12 +1262,11 @@ class MPesaSTKPushAPITests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    # ------------------------------------------------------
-    # Test 17: Decimal payment amounts are rejected
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 24: Fractional amount
+    # --------------------------------------------------
 
     def test_fractional_payment_amount_is_rejected(self):
-
         self.client.force_authenticate(user=self.trader)
 
         response = self.client.post(
@@ -977,12 +1281,11 @@ class MPesaSTKPushAPITests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    # ------------------------------------------------------
-    # Test 18: Payment exceeding remaining balance is rejected
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 25: Amount exceeding remaining balance
+    # --------------------------------------------------
 
     def test_amount_exceeding_remaining_balance_is_rejected(self):
-
         Payment.objects.create(
             order=self.order,
             allocation=self.allocation,
@@ -1008,16 +1311,15 @@ class MPesaSTKPushAPITests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    # ------------------------------------------------------
-    # Test 19: Daraja service errors are handled
-    # ------------------------------------------------------
+    # --------------------------------------------------
+    # Test 26: Definite Daraja rejection
+    # --------------------------------------------------
 
     @patch(
         'payments.views.initiate_mpesa_stk_push',
-        side_effect=DarajaError('Daraja temporarily unavailable')
+        side_effect=DarajaError('Daraja rejected the request')
     )
     def test_daraja_error_returns_bad_request(self, mock_initiate):
-
         self.client.force_authenticate(user=self.trader)
 
         response = self.client.post(
@@ -1033,3 +1335,260 @@ class MPesaSTKPushAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
         mock_initiate.assert_called_once()
+
+    # --------------------------------------------------
+    # Test 27: Uncertain pending payment blocks another API payment
+    # --------------------------------------------------
+
+    @patch('payments.views.initiate_mpesa_stk_push')
+    def test_uncertain_pending_payment_blocks_another_api_payment(
+        self,
+        mock_initiate
+    ):
+        Payment.objects.create(
+            order=self.order,
+            allocation=self.allocation,
+            trader=self.trader,
+            amount=Decimal('20.00'),
+            payment_method=Payment.Method.MPESA,
+            status=Payment.Status.PENDING,
+            phone_number='254712345678',
+            reconciliation_required=True
+        )
+
+        self.client.force_authenticate(user=self.trader)
+
+        response = self.client.post(
+            self.url,
+            {
+                'allocation_id': self.allocation.id,
+                'amount': '10.00',
+                'phone_number': '0712345678'
+            },
+            format='json'
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertIn('allocation_id', response.data)
+
+        self.assertIn(
+            'requires reconciliation',
+            str(response.data['allocation_id']).lower()
+        )
+
+        mock_initiate.assert_not_called()
+
+    # --------------------------------------------------
+    # Test 28: Ordinary pending payment allows another partial API payment
+    # --------------------------------------------------
+
+    @patch('payments.views.initiate_mpesa_stk_push')
+    def test_ordinary_pending_payment_allows_another_partial_api_payment(
+        self,
+        mock_initiate
+    ):
+        Payment.objects.create(
+            order=self.order,
+            allocation=self.allocation,
+            trader=self.trader,
+            amount=Decimal('20.00'),
+            payment_method=Payment.Method.MPESA,
+            status=Payment.Status.PENDING,
+            phone_number='254712345678',
+            reconciliation_required=False
+        )
+
+        self.client.force_authenticate(user=self.trader)
+
+        mock_initiate.return_value = {
+            'payment_id': 2,
+            'checkout_request_id': 'ws_CO_PARTIAL123',
+            'merchant_request_id': 'merchant_PARTIAL123',
+            'status': 'PENDING',
+            'reconciliation_required': False,
+            'message': 'STK Push request accepted.'
+        }
+
+        response = self.client.post(
+            self.url,
+            {
+                'allocation_id': self.allocation.id,
+                'amount': '30.00',
+                'phone_number': '0712345678'
+            },
+            format='json'
+        )
+
+        self.assertEqual(response.status_code, 202)
+
+        mock_initiate.assert_called_once_with(
+            allocation_id=self.allocation.id,
+            trader=self.trader,
+            amount=Decimal('30.00'),
+            phone_number='254712345678'
+        )
+
+    # --------------------------------------------------
+    # Test 29: Resolved uncertain payment allows another partial payment
+    # --------------------------------------------------
+
+    @patch('payments.views.initiate_mpesa_stk_push')
+    def test_resolved_uncertain_payment_allows_another_partial_payment(
+        self,
+        mock_initiate
+    ):
+        previous_payment = Payment.objects.create(
+            order=self.order,
+            allocation=self.allocation,
+            trader=self.trader,
+            amount=Decimal('20.00'),
+            payment_method=Payment.Method.MPESA,
+            status=Payment.Status.PENDING,
+            phone_number='254712345678',
+            reconciliation_required=True
+        )
+
+        # Simulate successful reconciliation.
+        previous_payment.status = Payment.Status.COMPLETED
+        previous_payment.reconciliation_required = False
+        previous_payment.transaction_reference = 'RECONCILED_RECEIPT123'
+        previous_payment.paid_at = timezone.now()
+
+        previous_payment.save(update_fields=[
+            'status',
+            'reconciliation_required',
+            'transaction_reference',
+            'paid_at'
+        ])
+
+        self.client.force_authenticate(user=self.trader)
+
+        mock_initiate.return_value = {
+            'payment_id': 2,
+            'checkout_request_id': 'ws_CO_RESOLVED123',
+            'merchant_request_id': 'merchant_RESOLVED123',
+            'status': 'PENDING',
+            'reconciliation_required': False,
+            'message': 'STK Push request accepted.'
+        }
+
+        response = self.client.post(
+            self.url,
+            {
+                'allocation_id': self.allocation.id,
+                'amount': '30.00',
+                'phone_number': '0712345678'
+            },
+            format='json'
+        )
+
+        self.assertEqual(response.status_code, 202)
+
+        mock_initiate.assert_called_once()
+
+    # --------------------------------------------------
+    # Test 30: Service blocks uncertain payment directly
+    # --------------------------------------------------
+
+    @override_settings(
+        MPESA_ENVIRONMENT='sandbox',
+        MPESA_SHORTCODE='174379',
+        MPESA_PASSKEY='test-passkey',
+        MPESA_CALLBACK_URL='https://example.test/api/payments/mpesa/callback/',
+    )
+    @patch('payments.services.requests.post')
+    @patch('payments.services.get_access_token', return_value='test-token')
+    def test_payment_service_blocks_unresolved_payment_directly(
+        self,
+        mock_get_access_token,
+        mock_post
+    ):
+        Payment.objects.create(
+            order=self.order,
+            allocation=self.allocation,
+            trader=self.trader,
+            amount=Decimal('20.00'),
+            payment_method=Payment.Method.MPESA,
+            status=Payment.Status.PENDING,
+            phone_number='254712345678',
+            reconciliation_required=True
+        )
+
+        with self.assertRaises(DarajaError) as context:
+            initiate_mpesa_stk_push(
+                allocation_id=self.allocation.id,
+                trader=self.trader,
+                amount=Decimal('10.00'),
+                phone_number='254712345678'
+            )
+
+        self.assertIn(
+            'requires reconciliation',
+            str(context.exception).lower()
+        )
+
+        mock_get_access_token.assert_called_once()
+
+        mock_post.assert_not_called()
+
+    # --------------------------------------------------
+    # Test 31: Service allows another partial payment with ordinary pending
+    # --------------------------------------------------
+
+    @override_settings(
+        MPESA_ENVIRONMENT='sandbox',
+        MPESA_SHORTCODE='174379',
+        MPESA_PASSKEY='test-passkey',
+        MPESA_CALLBACK_URL='https://example.test/api/payments/mpesa/callback/',
+    )
+    @patch('payments.services.requests.post')
+    @patch('payments.services.get_access_token', return_value='test-token')
+    def test_payment_service_allows_partial_payment_with_ordinary_pending(
+        self,
+        mock_get_access_token,
+        mock_post
+    ):
+        Payment.objects.create(
+            order=self.order,
+            allocation=self.allocation,
+            trader=self.trader,
+            amount=Decimal('20.00'),
+            payment_method=Payment.Method.MPESA,
+            status=Payment.Status.PENDING,
+            phone_number='254712345678',
+            reconciliation_required=False
+        )
+
+        mock_post.return_value.ok = True
+        mock_post.return_value.status_code = 200
+        mock_post.return_value.json.return_value = {
+            'ResponseCode': '0',
+            'CheckoutRequestID': 'ws_CO_SERVICEPARTIAL123',
+            'MerchantRequestID': 'merchant_SERVICEPARTIAL123',
+            'ResponseDescription': 'Accepted'
+        }
+
+        result = initiate_mpesa_stk_push(
+            allocation_id=self.allocation.id,
+            trader=self.trader,
+            amount=Decimal('30.00'),
+            phone_number='254712345678'
+        )
+
+        self.assertEqual(
+            result['status'],
+            Payment.Status.PENDING
+        )
+
+        self.assertFalse(result['reconciliation_required'])
+
+        self.assertEqual(
+            Payment.objects.filter(
+                allocation=self.allocation
+            ).count(),
+            2
+        )
+
+        mock_get_access_token.assert_called_once()
+        mock_post.assert_called_once()
