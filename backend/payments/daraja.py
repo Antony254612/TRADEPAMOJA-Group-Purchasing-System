@@ -15,6 +15,16 @@ class DarajaError(Exception):
     """Raised when communication with Daraja fails."""
 
 
+class DarajaUncertainError(DarajaError):
+    """
+    Raised when an STK Push request may have reached Safaricom,
+    but its outcome cannot be confirmed.
+    """
+
+    def __init__(self, message, payment_id):
+        super().__init__(message)
+        self.payment_id = payment_id
+
 def get_daraja_base_url():
     """
     Return the appropriate Daraja API base URL.

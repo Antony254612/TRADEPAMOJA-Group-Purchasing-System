@@ -1,4 +1,6 @@
 
+from decimal import Decimal, ROUND_HALF_UP
+
 from rest_framework import serializers
 
 from .models import OrderAllocation
@@ -53,6 +55,25 @@ class TraderAllocationSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    product_cost_share_percentage = serializers.SerializerMethodField()
+
+    def get_product_cost_share_percentage(self, allocation):
+        order_total = allocation.order.total_amount
+
+        if order_total <= 0:
+            return '0.00'
+
+        percentage = (
+            allocation.product_cost
+            / order_total
+            * Decimal('100')
+        ).quantize(
+            Decimal('0.01'),
+            rounding=ROUND_HALF_UP
+        )
+
+        return str(percentage)
+
     class Meta:
         model = OrderAllocation
 
@@ -63,6 +84,7 @@ class TraderAllocationSerializer(serializers.ModelSerializer):
             'purchasing_group',
             'supplier',
             'product_cost',
+            'product_cost_share_percentage',
             'shared_expense',
             'total_amount_due',
             'items',

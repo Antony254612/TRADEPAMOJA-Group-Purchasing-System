@@ -1,6 +1,8 @@
 
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
+
 from orders.models import Order, OrderAllocation
 
 
@@ -128,6 +130,17 @@ class MPesaCallback(models.Model):
         max_length=20,
         choices=Status.choices,
         default=Status.RECEIVED,
+        db_index=True
+    )
+
+    # Number of automatic verification attempts.
+    attempt_count = models.PositiveIntegerField(
+        default=0
+    )
+
+    # Earliest time at which the callback can be retried.
+    next_attempt_at = models.DateTimeField(
+        default=timezone.now,
         db_index=True
     )
 

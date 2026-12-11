@@ -1,6 +1,7 @@
 
 import base64
 import logging
+from datetime import timedelta
 from decimal import Decimal
 
 import requests
@@ -16,7 +17,8 @@ from .daraja import (
     get_access_token,
     get_daraja_base_url,
     query_stk_push,
-    DarajaError
+    DarajaError,
+    DarajaUncertainError
 )
 from .callbacks import process_mpesa_callback
 
@@ -76,40 +78,108 @@ def get_trader_payment_summary(order_id, trader_id):
 
 def retry_pending_mpesa_callbacks(checkout_request_id):
     """
-    Retry callbacks that arrived before the STK Push payment
-    identifiers were saved.
+    Retry stored M-Pesa callbacks when their scheduled retry time arrives.
 
-    Only UNMATCHED and RECEIVED callbacks are retried.
+    Uses exponential backoff to avoid repeatedly querying Daraja
+    when its verification service is temporarily unavailable.
+
     Every callback must still pass independent Daraja verification.
     """
 
-    pending_callbacks = MPesaCallback.objects.filter(
-        checkout_request_id=checkout_request_id,
-        status__in=[
-            MPesaCallback.Status.UNMATCHED,
-            MPesaCallback.Status.RECEIVED
-        ]
-    ).order_by('received_at', 'id')
+    now = timezone.now()
 
-    for callback_record in pending_callbacks:
+    pending_callback_ids = list(
+        MPesaCallback.objects.filter(
+            checkout_request_id=checkout_request_id,
+            status__in=[
+                MPesaCallback.Status.UNMATCHED,
+                MPesaCallback.Status.RECEIVED
+            ],
+            next_attempt_at__lte=now
+        )
+        .order_by('received_at', 'id')
+        .values_list('id', flat=True)
+    )
+
+    for callback_id in pending_callback_ids:
+
+        # Claim the callback and schedule its next attempt.
+        # This prevents another worker from immediately
+        # processing the same callback.
+
+        with transaction.atomic():
+
+            callback_record = (
+                MPesaCallback.objects
+                .select_for_update()
+                .filter(
+                    id=callback_id,
+                    status__in=[
+                        MPesaCallback.Status.UNMATCHED,
+                        MPesaCallback.Status.RECEIVED
+                    ],
+                    next_attempt_at__lte=timezone.now()
+                )
+                .first()
+            )
+
+            if callback_record is None:
+                continue
+
+            callback_record.attempt_count += 1
+
+            # 1, 2, 4, 8, then 15 minutes maximum.
+            delay_minutes = min(
+                2 ** (callback_record.attempt_count - 1),
+                15
+            )
+
+            callback_record.next_attempt_at = (
+                timezone.now() + timedelta(minutes=delay_minutes)
+            )
+
+            callback_record.save(
+                update_fields=[
+                    'attempt_count',
+                    'next_attempt_at'
+                ]
+            )
+
+        # Verify the callback independently through Daraja.
 
         try:
+
             result = process_mpesa_callback(
                 callback_record,
                 query_function=query_stk_push
             )
 
             logger.info(
-                'Retried M-Pesa callback %s. Result: %s',
+                'Retried M-Pesa callback %s. '
+                'Attempt: %s. Result: %s',
                 callback_record.id,
+                callback_record.attempt_count,
                 result.get('message')
             )
 
-        except Exception:
+        except Exception as exc:
 
             logger.exception(
                 'Unexpected error while retrying M-Pesa callback %s.',
                 callback_record.id
+            )
+
+            MPesaCallback.objects.filter(
+                pk=callback_record.id,
+                status__in=[
+                    MPesaCallback.Status.RECEIVED,
+                    MPesaCallback.Status.UNMATCHED
+                ]
+            ).update(
+                last_error=(
+                    'Unexpected verification error: '
+                    f'{str(exc)}'
+                )
             )
 
             Payment.objects.filter(
@@ -138,7 +208,9 @@ def initiate_mpesa_stk_push(
     Payments remain PENDING until verified through the
     Daraja callback and transaction query.
 
-    Uncertain requests are flagged for reconciliation.
+    Uncertain requests are flagged for reconciliation and
+    raise DarajaUncertainError containing the payment ID.
+
     Early callbacks are retried after the STK Push identifiers
     have been saved.
     """
@@ -192,6 +264,22 @@ def initiate_mpesa_stk_push(
         if allocation.order.status != Order.Status.CONFIRMED:
             raise DarajaError(
                 'Payments can only be made against supplier-approved orders.'
+            )
+
+        # Enforce reconciliation protection inside the locked
+        # allocation transaction. This is the authoritative check.
+        reconciliation_payment_exists = Payment.objects.filter(
+            allocation=allocation,
+            trader=trader,
+            status=Payment.Status.PENDING,
+            reconciliation_required=True
+        ).exists()
+
+        if reconciliation_payment_exists:
+            raise DarajaError(
+                'An earlier M-Pesa payment requires reconciliation. '
+                'Please wait until its status has been verified '
+                'before initiating another payment.'
             )
 
         completed_total = Payment.objects.filter(
@@ -264,6 +352,7 @@ def initiate_mpesa_stk_push(
     )
 
     try:
+
         response = requests.post(
             url,
             json=payload,
@@ -288,15 +377,14 @@ def initiate_mpesa_stk_push(
             updated_at=timezone.now()
         )
 
-        raise DarajaError(
+        raise DarajaUncertainError(
             'The STK Push response could not be confirmed. '
-            'Do not retry until this payment has been checked.'
+            'Do not retry until this payment has been checked.',
+            payment.id
         ) from exc
 
     if response.status_code >= 500:
 
-        # Log diagnostic information without exposing credentials,
-        # authorization headers, the STK password or phone number.
         logger.error(
             'Daraja STK Push server error. Payment ID: %s, '
             'HTTP status: %s, response: %s',
@@ -314,9 +402,10 @@ def initiate_mpesa_stk_push(
             updated_at=timezone.now()
         )
 
-        raise DarajaError(
+        raise DarajaUncertainError(
             f'Daraja returned HTTP {response.status_code}. '
-            'Check the server logs before retrying.'
+            'Check the server logs before retrying.',
+            payment.id
         )
 
     if not response.ok:
@@ -336,7 +425,11 @@ def initiate_mpesa_stk_push(
         )
 
     try:
+
         data = response.json()
+
+        if not isinstance(data, dict):
+            raise ValueError('Unexpected response structure.')
 
     except ValueError as exc:
 
@@ -349,9 +442,10 @@ def initiate_mpesa_stk_push(
             updated_at=timezone.now()
         )
 
-        raise DarajaError(
+        raise DarajaUncertainError(
             'Daraja returned an invalid response. '
-            'Check the payment before retrying.'
+            'Check the payment before retrying.',
+            payment.id
         ) from exc
 
     response_code = data.get('ResponseCode')
@@ -369,9 +463,10 @@ def initiate_mpesa_stk_push(
             updated_at=timezone.now()
         )
 
-        raise DarajaError(
+        raise DarajaUncertainError(
             'Daraja returned an incomplete response. '
-            'Check the payment before retrying.'
+            'Check the payment before retrying.',
+            payment.id
         )
 
     checkout_request_id = data.get('CheckoutRequestID')
@@ -406,9 +501,10 @@ def initiate_mpesa_stk_push(
             updated_at=timezone.now()
         )
 
-        raise DarajaError(
+        raise DarajaUncertainError(
             'STK Push response is incomplete. '
-            'Check the payment before retrying.'
+            'Check the payment before retrying.',
+            payment.id
         )
 
     # Save the identifiers before retrying early callbacks.
@@ -440,5 +536,10 @@ def initiate_mpesa_stk_push(
         'checkout_request_id': payment.checkout_request_id,
         'merchant_request_id': payment.merchant_request_id,
         'status': payment.status,
-        'message': 'STK Push request accepted. Awaiting customer confirmation.'
+        'reconciliation_required': payment.reconciliation_required,
+        'message': (
+            'STK Push request accepted. Awaiting customer confirmation.'
+            if payment.status == Payment.Status.PENDING
+            else 'Payment status updated after callback verification.'
+        )
     }

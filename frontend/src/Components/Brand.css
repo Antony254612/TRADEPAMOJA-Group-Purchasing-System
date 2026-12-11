@@ -1,0 +1,102 @@
+/* TRADEPAMOJA OFFICIAL BRAND */
+
+.tradepamoja-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    width: fit-content;
+    flex-shrink: 0;
+}
+
+.tp-brand-mark {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.tp-brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -1.1px;
+    line-height: 1;
+}
+
+.tp-brand-trade {
+    color: #F8F9F1;
+}
+
+.tp-brand-pamoja {
+    color: #D9F19E;
+}
+
+.tradepamoja-brand:hover .tp-brand-pamoja {
+    color: #ECF7C6;
+}
+
+.tradepamoja-brand--compact .tp-brand-mark {
+    width: 35px;
+    height: 35px;
+}
+
+.tradepamoja-brand--compact .tp-brand-wordmark {
+    font-size: 19px;
+}
+
+.tradepamoja-brand--large .tp-brand-mark {
+    width: 54px;
+    height: 54px;
+}
+
+.tradepamoja-brand--large .tp-brand-wordmark {
+    font-size: 29px;
+}
+
+/* Homepage footer on a dark background */
+.home-footer .tp-brand-trade {
+    color: #FFFFFF;
+}
+
+.home-footer .tp-brand-pamoja {
+    color: #D9F19E;
+}
+
+/* Trader dashboard sidebar */
+.tp-sidebar-brand {
+    gap: 11px;
+    padding: 4px;
+    margin-bottom: 45px;
+}
+
+.tp-sidebar-brand .tp-brand-mark {
+    width: 39px;
+    height: 39px;
+}
+
+.tp-sidebar-brand .tp-brand-trade {
+    color: #F8F9F1;
+}
+
+.tp-sidebar-brand .tp-brand-pamoja {
+    color: var(--tp-lime, #D9F19E);
+}
+
+.tp-sidebar-brand:hover .tp-brand-pamoja {
+    color: #D9F19E;
+}
+
+@media (max-width: 720px) {
+    .tp-brand-mark {
+        width: 38px;
+        height: 38px;
+    }
+
+    .tp-brand-wordmark {
+        font-size: 21px;
+    }
+}

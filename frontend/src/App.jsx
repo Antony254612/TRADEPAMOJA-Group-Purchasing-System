@@ -1,89 +1,65 @@
 
-import { Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 
+import Home from './pages/Home';
 import Products from './pages/Products';
 import Suppliers from './pages/Suppliers';
 import Groups from './pages/Groups';
 import Register from './pages/Register';
 import Login from './pages/Login';
-import { useAuth } from './context/AuthContext';
+
 import Dashboard from './pages/Dashboard';
+import SupplierDashboard from './pages/SupplierDashboard';
+import SupplierOrders from './pages/SupplierOrders';
+
+import MyGroups from './pages/MyGroups';
+import MyOrders from './pages/MyOrders';
+import CreateGroup from './pages/CreateGroup';
 
 import ProtectedRoute from './components/ProtectedRoute';
-
-
-function Home() {
-    const { user, logout, isAuthenticated } = useAuth();
-    const navigate = useNavigate();
-
-    const handleLogout = async () => {
-        await logout();
-        navigate('/login');
-    };
-
-    return (
-        <div className="container mt-5">
-            <h1>Welcome to TradePamoja</h1>
-
-            <p>
-                Powering collective purchasing for small businesses.
-            </p>
-
-            {isAuthenticated && (
-                <div className="alert alert-success">
-                    Welcome, {user.username}!
-                </div>
-            )}
-
-            <Link to="/products" className="btn btn-primary me-2">
-                Explore Products
-            </Link>
-
-            <Link to="/suppliers" className="btn btn-outline-primary me-2">
-                Explore Suppliers
-            </Link>
-
-            <Link to="/groups" className="btn btn-success me-2">
-                Explore Groups
-            </Link>
-
-            {!isAuthenticated ? (
-                <>
-                    <Link to="/register" className="btn btn-dark me-2">
-                        Register
-                    </Link>
-
-                    <Link to="/login" className="btn btn-outline-dark">
-                        Log In
-                    </Link>
-                </>
-            ) : (
-                <button
-                    onClick={handleLogout}
-                    className="btn btn-danger"
-                >
-                    Log Out
-                </button>
-            )}
-        </div>
-    );
-}
-
 
 function App() {
     return (
         <Routes>
+            {/* Public routes */}
             <Route path="/" element={<Home />} />
-
             <Route path="/products" element={<Products />} />
             <Route path="/suppliers" element={<Suppliers />} />
-
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
 
+            {/* Routes accessible to authenticated users */}
             <Route element={<ProtectedRoute />}>
-                <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/groups" element={<Groups />} />
+                <Route path="/create-group" element={<CreateGroup />} />
+            </Route>
+
+            {/* Trader-only routes */}
+            <Route
+                element={
+                    <ProtectedRoute allowedRoles={['TRADER']} />
+                }
+            >
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/my-groups" element={<MyGroups />} />
+                <Route path="/my-orders" element={<MyOrders />} />
+            </Route>
+
+            {/* Supplier-only routes */}
+            <Route
+                element={
+                    <ProtectedRoute allowedRoles={['SUPPLIER']} />
+                }
+            >
+                <Route
+                    path="/supplier-dashboard"
+                    element={<SupplierDashboard />}
+                />
+
+                <Route
+                    path="/supplier-orders"
+                    element={<SupplierOrders />}
+                />
             </Route>
         </Routes>
     );
