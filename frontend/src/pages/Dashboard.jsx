@@ -84,6 +84,41 @@ const destinations = [
     { label: 'My Orders', path: '/my-orders', icon: 'orders' },
 ];
 
+// Permanent marketplace categories.
+// These cards are independent of the products currently available.
+const categories = [
+    {
+        value: 'FOOD',
+        label: 'Food and Groceries',
+        image: '/images/categories/food.jpg',
+    },
+    {
+        value: 'CLOTHING',
+        label: 'Clothing',
+        image: '/images/categories/clothing.jpg',
+    },
+    {
+        value: 'ELECTRONICS',
+        label: 'Electronics',
+        image: '/images/categories/electronics.jpg',
+    },
+    {
+        value: 'BEAUTY',
+        label: 'Beauty and Cosmetics',
+        image: '/images/categories/beauty.jpg',
+    },
+    {
+        value: 'HOUSEHOLD',
+        label: 'Household Goods',
+        image: '/images/categories/household.jpg',
+    },
+    {
+        value: 'OTHER',
+        label: 'Other',
+        image: '/images/categories/other.jpg',
+    },
+];
+
 const metrics = [
     {
         label: 'Active Groups',
@@ -111,24 +146,6 @@ const metrics = [
     },
 ];
 
-const categoryStyles = [
-    'category-lime',
-    'category-sage',
-    'category-peach',
-    'category-cream',
-    'category-green',
-    'category-dark',
-];
-
-function formatCategory(value) {
-    if (!value) return 'General';
-
-    return String(value)
-        .replaceAll('_', ' ')
-        .toLowerCase()
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
 function formatPrice(price) {
     const amount = Number(price);
 
@@ -138,14 +155,6 @@ function formatPrice(price) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     });
-}
-
-function getCategory(product) {
-    if (typeof product.category === 'string') {
-        return product.category;
-    }
-
-    return product.category?.name || 'General';
 }
 
 export default function Dashboard() {
@@ -159,7 +168,6 @@ export default function Dashboard() {
         pending_payments: 'KES 0.00',
     });
 
-    const [products, setProducts] = useState([]);
     const [groups, setGroups] = useState([]);
 
     const [dashboardLoading, setDashboardLoading] = useState(true);
@@ -207,7 +215,8 @@ export default function Dashboard() {
         };
     }, [retryCount]);
 
-    // Load products and purchasing groups for marketplace sections.
+    // Load purchasing groups for the marketplace section.
+    // Categories are now permanent and do not depend on this request.
     useEffect(() => {
         let isMounted = true;
 
@@ -216,28 +225,17 @@ export default function Dashboard() {
             setMarketplaceError('');
 
             try {
-                const [productsResponse, groupsResponse] = await Promise.all([
-                    api.get('products/'),
-                    api.get('groups/'),
-                ]);
+                const response = await api.get('groups/');
 
-                const productData = productsResponse.data;
-                const groupData = groupsResponse.data;
+                const data = response.data;
 
-                const productList = Array.isArray(productData)
-                    ? productData
-                    : Array.isArray(productData?.results)
-                        ? productData.results
-                        : [];
-
-                const groupList = Array.isArray(groupData)
-                    ? groupData
-                    : Array.isArray(groupData?.results)
-                        ? groupData.results
+                const groupList = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.results)
+                        ? data.results
                         : [];
 
                 if (isMounted) {
-                    setProducts(productList);
                     setGroups(groupList);
                 }
             } catch (error) {
@@ -271,17 +269,12 @@ export default function Dashboard() {
         }
     };
 
-    const categories = useMemo(() => {
-        const uniqueCategories = [
-            ...new Set(products.map(getCategory).filter(Boolean)),
-        ];
-
-        return uniqueCategories.slice(0, 6);
-    }, [products]);
-
     const trendingGroups = useMemo(() => {
         return groups
-            .filter((group) => String(group.status).toUpperCase() === 'OPEN')
+            .filter(
+                (group) =>
+                    String(group.status).toUpperCase() === 'OPEN'
+            )
             .sort((a, b) => {
                 const dateA = new Date(a.closing_date).getTime();
                 const dateB = new Date(b.closing_date).getTime();
@@ -302,7 +295,10 @@ export default function Dashboard() {
 
         if (!Number.isFinite(target) || target <= 0) return 0;
 
-        return Math.min(Math.max((collected / target) * 100, 0), 100);
+        return Math.min(
+            Math.max((collected / target) * 100, 0),
+            100
+        );
     };
 
     return (
@@ -317,7 +313,10 @@ export default function Dashboard() {
 
                 <div className="tp-sidebar-label">TRADER PORTAL</div>
 
-                <nav className="tp-navigation" aria-label="Trader portal navigation">
+                <nav
+                    className="tp-navigation"
+                    aria-label="Trader portal navigation"
+                >
                     {destinations.map((item) => (
                         <NavLink
                             key={item.path}
@@ -331,7 +330,9 @@ export default function Dashboard() {
                                 <>
                                     <Icon name={item.icon} size={19} />
                                     <span>{item.label}</span>
-                                    {isActive && <span className="tp-active-dot" />}
+                                    {isActive && (
+                                        <span className="tp-active-dot" />
+                                    )}
                                 </>
                             )}
                         </NavLink>
@@ -339,7 +340,11 @@ export default function Dashboard() {
                 </nav>
 
                 <div className="tp-sidebar-bottom">
-                    <button type="button" className="tp-logout" onClick={handleLogout}>
+                    <button
+                        type="button"
+                        className="tp-logout"
+                        onClick={handleLogout}
+                    >
                         <Icon name="logout" size={19} />
                         <span>Log Out</span>
                     </button>
@@ -350,12 +355,16 @@ export default function Dashboard() {
 
                 <header className="tp-header">
                     <div>
-                        <span className="tp-header-eyebrow">TRADER PORTAL</span>
+                        <span className="tp-header-eyebrow">
+                            TRADER PORTAL
+                        </span>
                         <h1>Your Dashboard</h1>
                     </div>
 
                     <div className="tp-user-info">
-                        <span className="tp-role">{user?.role || 'TRADER'}</span>
+                        <span className="tp-role">
+                            {user?.role || 'TRADER'}
+                        </span>
                         <span className="tp-user-email">
                             {user?.email || user?.username || 'Trader account'}
                         </span>
@@ -400,43 +409,39 @@ export default function Dashboard() {
                     <div className="tp-section-heading">
                         <div>
                             <h2>Shop by Category</h2>
-                            <p>Find the products your business needs.</p>
+                            <p>
+                                Find the products your business needs.
+                            </p>
                         </div>
 
-                        <Link to="/products" className="tp-section-link">
-                            Browse all products <Icon name="arrow" size={15} />
+                        <Link
+                            to="/products"
+                            className="tp-section-link"
+                        >
+                            Browse all products{' '}
+                            <Icon name="arrow" size={15} />
                         </Link>
                     </div>
 
-                    {marketplaceLoading ? (
-                        <div className="tp-marketplace-message">
-                            Loading product categories...
-                        </div>
-                    ) : categories.length > 0 ? (
-                        <div className="tp-category-grid">
-                            {categories.map((category, index) => (
-                                <Link
-                                    to="/products"
-                                    className={`tp-category-card ${categoryStyles[index % categoryStyles.length]}`}
-                                    key={category}
-                                >
-                                    <span className="tp-category-arrow">
-                                        <Icon name="arrow" size={15} />
-                                    </span>
+                    <div className="tp-category-grid">
+                        {categories.map((category) => (
+                            <Link
+                                to={`/products?category=${category.value}`}
+                                className="tp-category-card"
+                                key={category.value}
+                                style={{
+                                    backgroundImage: `url("${category.image}")`,
+                                }}
+                                aria-label={`Browse ${category.label} products`}
+                            >
+                                <span className="tp-category-arrow">
+                                    <Icon name="arrow" size={15} />
+                                </span>
 
-                                    <span className="tp-category-icon">
-                                        <Icon name="package" size={25} />
-                                    </span>
-
-                                    <strong>{formatCategory(category)}</strong>
-                                </Link>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="tp-marketplace-message">
-                            Product categories will appear here when products are available.
-                        </div>
-                    )}
+                                <strong>{category.label}</strong>
+                            </Link>
+                        ))}
+                    </div>
                 </section>
 
                 {/* Trading overview */}
@@ -444,10 +449,14 @@ export default function Dashboard() {
                     <div className="tp-section-heading">
                         <div>
                             <h2>Trading Overview</h2>
-                            <p>A quick look at your trading activity.</p>
+                            <p>
+                                A quick look at your trading activity.
+                            </p>
                         </div>
 
-                        <span className={`tp-metric-status ${dashboardError ? 'error' : ''}`}>
+                        <span
+                            className={`tp-metric-status ${dashboardError ? 'error' : ''}`}
+                        >
                             <span />
                             {dashboardLoading
                                 ? 'Loading statistics'
@@ -467,7 +476,10 @@ export default function Dashboard() {
                                     <h3>{metric.label}</h3>
 
                                     <span className="tp-metric-icon">
-                                        <Icon name={metric.icon} size={19} />
+                                        <Icon
+                                            name={metric.icon}
+                                            size={19}
+                                        />
                                     </span>
                                 </div>
 
@@ -487,12 +499,17 @@ export default function Dashboard() {
                     </div>
 
                     {dashboardError && (
-                        <div role="alert" className="tp-dashboard-error">
+                        <div
+                            role="alert"
+                            className="tp-dashboard-error"
+                        >
                             <span>{dashboardError}</span>
 
                             <button
                                 type="button"
-                                onClick={() => setRetryCount((count) => count + 1)}
+                                onClick={() =>
+                                    setRetryCount((count) => count + 1)
+                                }
                                 disabled={dashboardLoading}
                                 className="tp-retry-button"
                             >
@@ -507,11 +524,17 @@ export default function Dashboard() {
                     <div className="tp-section-heading">
                         <div>
                             <h2>Trending Group Buys</h2>
-                            <p>Join other traders and place your order together.</p>
+                            <p>
+                                Join other traders and place your order together.
+                            </p>
                         </div>
 
-                        <Link to="/groups" className="tp-section-link">
-                            View purchasing groups <Icon name="arrow" size={15} />
+                        <Link
+                            to="/groups"
+                            className="tp-section-link"
+                        >
+                            View purchasing groups{' '}
+                            <Icon name="arrow" size={15} />
                         </Link>
                     </div>
 
@@ -526,19 +549,32 @@ export default function Dashboard() {
                                 const progress = getGroupProgress(item);
 
                                 return (
-                                    <article className="tp-trending-card" key={group.id}>
-                                        <div className={`tp-trending-art tp-art-${index + 1}`}>
-                                            <span className="tp-open-badge">OPEN GROUP</span>
+                                    <article
+                                        className="tp-trending-card"
+                                        key={group.id}
+                                    >
+                                        <div
+                                            className={`tp-trending-art tp-art-${index + 1}`}
+                                        >
+                                            <span className="tp-open-badge">
+                                                OPEN GROUP
+                                            </span>
                                             <Icon name="package" size={55} />
                                         </div>
 
                                         <div className="tp-trending-content">
                                             <div className="tp-trending-group-title">
-                                                <span>GROUP #{group.id}</span>
-                                                <span>{group.group_products?.length || 0} products</span>
+                                                <span>
+                                                    GROUP #{group.id}
+                                                </span>
+                                                <span>
+                                                    {group.group_products?.length || 0} products
+                                                </span>
                                             </div>
 
-                                            <h3>{item?.product_name || group.title}</h3>
+                                            <h3>
+                                                {item?.product_name || group.title}
+                                            </h3>
 
                                             <p className="tp-trending-subtitle">
                                                 {group.title}
@@ -556,7 +592,9 @@ export default function Dashboard() {
                                                     <div className="tp-progress-track">
                                                         <div
                                                             className="tp-progress-fill"
-                                                            style={{ width: `${progress}%` }}
+                                                            style={{
+                                                                width: `${progress}%`,
+                                                            }}
                                                         />
                                                     </div>
 
@@ -564,13 +602,18 @@ export default function Dashboard() {
                                                         <span>
                                                             {item.total_quantity ?? 0} / {item.target_quantity ?? 0} collected
                                                         </span>
-                                                        <strong>{progress.toFixed(0)}%</strong>
+                                                        <strong>
+                                                            {progress.toFixed(0)}%
+                                                        </strong>
                                                     </div>
                                                 </>
                                             )}
 
-                                            <Link to="/groups" className="tp-join-group">
-                                                View & Join Group
+                                            <Link
+                                                to="/groups"
+                                                className="tp-join-group"
+                                            >
+                                                View &amp; Join Group
                                                 <Icon name="arrow" size={16} />
                                             </Link>
                                         </div>
@@ -583,19 +626,27 @@ export default function Dashboard() {
                             <span className="tp-empty-icon">
                                 <Icon name="groups" size={27} />
                             </span>
-                            <h3>No open group buys at the moment</h3>
+                            <h3>
+                                No open group buys at the moment
+                            </h3>
                             <p>
                                 New purchasing opportunities will appear here
                                 when traders create groups.
                             </p>
-                            <Link to="/groups" className="tp-empty-link">
+                            <Link
+                                to="/groups"
+                                className="tp-empty-link"
+                            >
                                 Explore Purchasing Groups
                             </Link>
                         </div>
                     )}
 
                     {marketplaceError && (
-                        <p className="tp-marketplace-error" role="status">
+                        <p
+                            className="tp-marketplace-error"
+                            role="status"
+                        >
                             {marketplaceError}
                         </p>
                     )}
@@ -607,7 +658,9 @@ export default function Dashboard() {
                         <div>
                             <span>YOUR JOURNEY STARTS HERE</span>
                             <h2>Getting Started</h2>
-                            <p>Three simple steps to your first collective purchase.</p>
+                            <p>
+                                Three simple steps to your first collective purchase.
+                            </p>
                         </div>
                     </div>
 
@@ -615,22 +668,40 @@ export default function Dashboard() {
                         <article className="tp-guide-step">
                             <span className="tp-guide-number">01</span>
                             <h3>Find a Product</h3>
-                            <p>Browse the marketplace and choose the products your business needs.</p>
-                            <Link to="/products">Explore products <Icon name="arrow" size={14} /></Link>
+                            <p>
+                                Browse the marketplace and choose the products
+                                your business needs.
+                            </p>
+                            <Link to="/products">
+                                Explore products{' '}
+                                <Icon name="arrow" size={14} />
+                            </Link>
                         </article>
 
                         <article className="tp-guide-step">
                             <span className="tp-guide-number">02</span>
                             <h3>Join a Purchasing Group</h3>
-                            <p>Team up with other traders to combine quantities and buying power.</p>
-                            <Link to="/groups">Find a group <Icon name="arrow" size={14} /></Link>
+                            <p>
+                                Team up with other traders to combine quantities
+                                and buying power.
+                            </p>
+                            <Link to="/groups">
+                                Find a group{' '}
+                                <Icon name="arrow" size={14} />
+                            </Link>
                         </article>
 
                         <article className="tp-guide-step tp-guide-step-dark">
                             <span className="tp-guide-number">03</span>
                             <h3>Track Your Order</h3>
-                            <p>Follow your allocations, payments and collective purchases.</p>
-                            <Link to="/my-orders">View my orders <Icon name="arrow" size={14} /></Link>
+                            <p>
+                                Follow your allocations, payments and collective
+                                purchases.
+                            </p>
+                            <Link to="/my-orders">
+                                View my orders{' '}
+                                <Icon name="arrow" size={14} />
+                            </Link>
                         </article>
                     </div>
                 </section>

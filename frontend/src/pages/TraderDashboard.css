@@ -1032,3 +1032,1900 @@
         overflow-y: auto;
     }
 }
+
+/* =========================================
+   TRADEPAMOJA PREMIUM VISUAL ENHANCEMENTS
+   ========================================= */
+
+.tp-dashboard {
+    --tp-dark: #102b20;
+    --tp-forest: #176b45;
+    --tp-green: #287a50;
+    --tp-lime: #c8e98a;
+    --tp-cream: #f5f7f0;
+    --tp-text: #19372a;
+    --tp-muted: #718076;
+    --tp-border: #e5eadf;
+
+    background:
+            radial-gradient(ellipse at 85% 5%, rgba(207, 228, 184, .18), transparent 28%),
+            #f5f7f0;
+}
+
+/* SIDEBAR */
+
+.tp-sidebar {
+    position: relative;
+    background: linear-gradient(180deg, #102b20 0%, #173e2c 100%);
+    padding: 30px 17px 25px !important;
+    box-shadow: 8px 0 30px rgba(17, 43, 31, .08);
+}
+
+.tp-sidebar-brand {
+    margin-bottom: 38px;
+}
+
+.tp-sidebar-label {
+    padding-left: 10px;
+    color: #a8c0ad;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+}
+
+.tp-navigation {
+    gap: 9px;
+}
+
+.tp-nav-link {
+    min-height: 47px;
+    padding: 0 13px;
+    border-radius: 12px;
+    color: #d0dfd3;
+    transition: all .25s ease;
+}
+
+.tp-nav-link:hover {
+    background: rgba(255, 255, 255, .09);
+    transform: translateX(3px);
+}
+
+.tp-nav-link.active {
+    background: linear-gradient(110deg, #34764d, #285c3e);
+    color: #ffffff;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .12);
+}
+
+.tp-active-dot {
+    box-shadow: 0 0 10px rgba(200, 233, 138, .7);
+}
+
+.tp-sidebar-bottom {
+    padding-top: 19px;
+    border-color: rgba(255, 255, 255, .12);
+}
+
+.tp-logout {
+    min-height: 43px;
+    border-radius: 10px;
+    transition: all .2s ease;
+}
+
+.tp-logout:hover {
+    background: rgba(255, 255, 255, .07);
+    color: var(--tp-lime);
+}
+
+/* MAIN CONTENT */
+
+.tp-main {
+    padding: 32px 42px 35px;
+}
+
+/* HEADER */
+
+.tp-header {
+    min-height: 55px;
+    margin-bottom: 27px;
+}
+
+.tp-header-eyebrow {
+    color: #79917e;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+}
+
+.tp-header h1 {
+    color: #173e2d;
+    font-size: 27px;
+    letter-spacing: -1px;
+}
+
+.tp-user-info {
+    padding: 8px 13px;
+    border: 1px solid #e4eadf;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .75);
+}
+
+.tp-role {
+    background: #e6f0d9;
+    color: #37643e;
+}
+
+/* WELCOME BANNER */
+
+.tp-hero {
+    min-height: 290px;
+    padding: 42px;
+    margin-bottom: 42px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 25px;
+    background:
+            radial-gradient(circle at 85% 15%, rgba(200, 233, 138, .22), transparent 25%),
+            radial-gradient(circle at 100% 100%, rgba(104, 161, 108, .25), transparent 38%),
+            linear-gradient(115deg, #123d2a, #216341 70%, #285f3c);
+    box-shadow: 0 18px 38px rgba(24, 75, 47, .16);
+}
+
+.tp-hero::before {
+    content: "";
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    right: 20%;
+    top: -240px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.tp-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: 30%;
+    bottom: -190px;
+    border: 1px solid rgba(200, 233, 138, .2);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.tp-hero-content {
+    max-width: 65%;
+}
+
+.tp-eyebrow {
+    padding: 8px 13px;
+    border: 1px solid rgba(200, 233, 138, .2);
+    background: rgba(200, 233, 138, .1);
+    letter-spacing: 1.5px;
+}
+
+.tp-hero h2 {
+    max-width: 550px;
+    margin-top: 20px;
+    font-size: clamp(32px, 3.4vw, 46px);
+    line-height: 1.12;
+}
+
+.tp-hero p {
+    max-width: 450px;
+    color: #d0e0d3;
+    font-size: 14px;
+}
+
+.tp-primary {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .12);
+}
+
+.tp-primary,
+.tp-secondary {
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 11px;
+}
+
+.tp-secondary {
+    border-color: rgba(255, 255, 255, .3);
+}
+
+.tp-hero-illustration {
+    right: 22px;
+    width: 42%;
+}
+
+/* SECTION HEADINGS */
+
+.tp-section-heading {
+    margin-bottom: 19px;
+}
+
+.tp-section-heading h2 {
+    color: #193d2c;
+    font-size: 23px;
+    letter-spacing: -.8px;
+}
+
+.tp-section-heading p {
+    color: #819087;
+    font-size: 12px;
+}
+
+.tp-section-link {
+    color: #34744a;
+    transition: gap .2s ease;
+}
+
+.tp-section-link:hover {
+    gap: 11px;
+    color: #174d30;
+}
+
+/* PRODUCT CATEGORIES */
+
+.tp-category-section,
+.tp-overview,
+.tp-trending-section {
+    margin-bottom: 43px;
+}
+
+.tp-category-grid {
+    gap: 15px;
+}
+
+.tp-category-card {
+    min-height: 125px;
+    padding: 17px;
+    border: 1px solid rgba(25, 55, 42, .04);
+    border-radius: 18px;
+    box-shadow: 0 5px 15px rgba(27, 57, 38, .035);
+}
+
+.tp-category-card:hover {
+    box-shadow: 0 13px 24px rgba(27, 57, 38, .11);
+}
+
+.tp-category-icon {
+    transition: transform .25s ease;
+}
+
+.tp-category-card:hover .tp-category-icon {
+    transform: scale(1.13) rotate(-5deg);
+}
+
+.tp-category-card strong {
+    font-size: 14px;
+}
+
+.category-lime {
+    background: linear-gradient(145deg, #e0f5b6, #cce99a);
+}
+
+.category-sage {
+    background: linear-gradient(145deg, #edf3e8, #dce9d5);
+}
+
+.category-peach {
+    background: linear-gradient(145deg, #f8eae0, #f0daca);
+}
+
+.category-cream {
+    background: linear-gradient(145deg, #f4f3e8, #e8ead9);
+}
+
+.category-green {
+    background: linear-gradient(145deg, #deebdc, #c5dcc6);
+}
+
+.category-dark {
+    background: linear-gradient(145deg, #285c40, #173e2c);
+}
+
+/* TRADING STATISTICS */
+
+.tp-metric-grid {
+    gap: 17px;
+}
+
+.tp-metric-card {
+    position: relative;
+    min-height: 155px;
+    padding: 21px;
+    border: 1px solid #e8ede3;
+    border-radius: 19px;
+    box-shadow: 0 6px 20px rgba(28, 58, 38, .045);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.tp-metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 28px rgba(28, 58, 38, .09);
+}
+
+.tp-metric-top h3 {
+    color: #6b7b70;
+    font-size: 12px;
+    letter-spacing: .1px;
+}
+
+.tp-metric-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 13px;
+    background: #edf4e4;
+    color: #39764b;
+}
+
+.tp-metric-value {
+    margin: 17px 0 8px;
+    color: #193d2b;
+    font-size: 31px;
+    letter-spacing: -1px;
+}
+
+.tp-metric-description {
+    color: #87938a;
+    font-size: 11px;
+}
+
+.tp-metric-highlight {
+    position: relative;
+    overflow: hidden;
+    background:
+            radial-gradient(circle at 100% 0%, rgba(200, 233, 138, .18), transparent 40%),
+            linear-gradient(145deg, #173f2c, #102b20);
+    box-shadow: 0 9px 22px rgba(18, 59, 39, .15);
+}
+
+.tp-metric-highlight::after {
+    content: "";
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    right: -50px;
+    bottom: -70px;
+    border: 1px solid rgba(200, 233, 138, .16);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* PURCHASING GROUP CARDS */
+
+.tp-trending-grid {
+    gap: 19px;
+}
+
+.tp-trending-card {
+    border: 1px solid #e7ece2;
+    border-radius: 20px;
+    box-shadow: 0 7px 20px rgba(29, 56, 37, .045);
+}
+
+.tp-trending-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 17px 30px rgba(29, 56, 37, .1);
+}
+
+.tp-trending-art {
+    height: 150px;
+    overflow: hidden;
+}
+
+.tp-trending-art > svg {
+    transition: transform .35s ease;
+}
+
+.tp-trending-card:hover .tp-trending-art > svg {
+    transform: scale(1.12) rotate(-5deg);
+}
+
+.tp-art-1 {
+    background: radial-gradient(circle, #eaf8ce, #d2eca5);
+}
+
+.tp-art-2 {
+    background: radial-gradient(circle, #f4f6e9, #dce9d4);
+}
+
+.tp-art-3 {
+    background: radial-gradient(circle, #f8e9dd, #edd4c1);
+}
+
+.tp-open-badge {
+    padding: 6px 10px;
+    border: 1px solid rgba(200, 233, 138, .2);
+    box-shadow: 0 3px 9px rgba(0, 0, 0, .1);
+}
+
+.tp-trending-content {
+    padding: 19px;
+}
+
+.tp-trending-content h3 {
+    color: #193e2c;
+    font-size: 17px;
+}
+
+.tp-trending-price {
+    color: #225b3c;
+    font-size: 21px;
+}
+
+.tp-progress-track {
+    height: 9px;
+    background: #edf1e9;
+}
+
+.tp-progress-fill {
+    background: linear-gradient(90deg, #5b9859, #a8ce6b);
+}
+
+.tp-join-group {
+    min-height: 43px;
+    margin-top: 18px;
+    border-radius: 11px;
+    background: #173f2c;
+    transition: all .25s ease;
+}
+
+.tp-join-group:hover {
+    background: #2d7148;
+    transform: translateY(-2px);
+}
+
+/* EMPTY STATES */
+
+.tp-marketplace-empty {
+    padding: 38px 22px;
+    border: 1px dashed #ccd9c7;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .65);
+}
+
+.tp-empty-icon {
+    width: 57px;
+    height: 57px;
+    border-radius: 17px;
+}
+
+/* GETTING STARTED */
+
+.tp-guide {
+    position: relative;
+    overflow: hidden;
+    padding: 31px;
+    border: 1px solid #dce8d1;
+    border-radius: 23px;
+    background:
+            radial-gradient(circle at 100% 0%, rgba(255,255,255,.7), transparent 35%),
+            linear-gradient(135deg, #eaf1df, #dce9d2);
+}
+
+.tp-guide-heading h2 {
+    font-size: 28px;
+}
+
+.tp-guide-grid {
+    gap: 16px;
+}
+
+.tp-guide-step {
+    min-height: 175px;
+    padding: 22px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 18px;
+    box-shadow: 0 7px 18px rgba(30, 58, 37, .045);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.tp-guide-step:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 13px 23px rgba(30, 58, 37, .09);
+}
+
+.tp-guide-step-dark {
+    border-color: #173f2c;
+    background: linear-gradient(145deg, #1d5136, #102b20);
+}
+
+/* FOOTER */
+
+.tp-dashboard-footer {
+    margin-top: 20px;
+    border-top: 1px solid #e4eadd;
+}
+
+/* SMOOTH INTERACTIONS */
+
+.tp-dashboard a,
+.tp-dashboard button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tp-dashboard a:focus-visible,
+.tp-dashboard button:focus-visible {
+    outline: 3px solid #9fc96b;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-dashboard *,
+    .tp-dashboard *::before,
+    .tp-dashboard *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* TABLET */
+
+@media (max-width: 1199px) {
+    .tp-main {
+        padding: 26px;
+    }
+
+    .tp-hero {
+        padding: 32px;
+    }
+}
+
+/* MOBILE NAVIGATION */
+
+@media (max-width: 991.98px) {
+    .tp-sidebar {
+        box-shadow: 0 7px 20px rgba(17, 43, 31, .09);
+    }
+
+    .tp-sidebar-brand {
+        margin-bottom: 20px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 767.98px) {
+    .tp-main {
+        padding: 21px 16px;
+    }
+
+    .tp-hero {
+        min-height: 260px;
+        padding: 26px 22px;
+    }
+
+    .tp-hero-content {
+        max-width: 100%;
+    }
+
+    .tp-hero h2 {
+        font-size: 31px;
+    }
+
+    .tp-hero-illustration {
+        opacity: .12;
+    }
+
+    .tp-section-heading h2 {
+        font-size: 20px;
+    }
+
+    .tp-guide {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tp-main {
+        padding: 17px 13px;
+    }
+
+    .tp-header h1 {
+        font-size: 23px;
+    }
+
+    .tp-hero {
+        padding: 23px 18px;
+    }
+
+    .tp-hero h2 {
+        font-size: 28px;
+    }
+
+    .tp-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tp-metric-card {
+        min-height: 135px;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA GLASS, GLOSS & DEPTH FINISH
+   ========================================= */
+.tp-dashboard {
+    background: radial-gradient(ellipse at 78% 2%, rgba(214,235,190,.28), transparent 32%), radial-gradient(ellipse at 8% 70%, rgba(222,235,215,.22), transparent 30%), #f5f7f0;
+}
+.tp-sidebar {
+    background: linear-gradient(155deg,#102b20 0%,#153b2a 58%,#1c4932 100%);
+    box-shadow: 9px 0 32px rgba(13,43,29,.13), inset -1px 0 0 rgba(255,255,255,.07);
+}
+.tp-nav-link { border: 1px solid transparent; }
+.tp-nav-link.active {
+    border-color: rgba(218,245,180,.16);
+    background: linear-gradient(110deg,rgba(86,151,99,.72),rgba(42,100,65,.88));
+    box-shadow: 0 7px 18px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.tp-hero {
+    isolation: isolate;
+    background: linear-gradient(118deg,transparent 0 38%,rgba(255,255,255,.055) 48%,transparent 59%), radial-gradient(ellipse at 12% -18%,rgba(255,255,255,.13),transparent 42%), radial-gradient(circle at 86% 12%,rgba(205,239,151,.2),transparent 27%), linear-gradient(115deg,#123d2a 0%,#216341 68%,#285f3c 100%);
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow: 0 22px 46px rgba(24,75,47,.18), 0 5px 14px rgba(24,75,47,.08), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.tp-metric-card,.tp-trending-card,.tp-guide-step {
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 9px 24px rgba(28,58,38,.055), 0 2px 5px rgba(28,58,38,.025), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.tp-metric-card::before,.tp-trending-card::before,.tp-guide-step::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 42%; border-radius: inherit;
+    background: linear-gradient(180deg,rgba(255,255,255,.42),transparent); opacity: .55;
+    pointer-events: none; z-index: 0;
+}
+.tp-metric-card > *,.tp-trending-card > *,.tp-guide-step > * { position: relative; z-index: 1; }
+.tp-metric-card:hover,.tp-trending-card:hover,.tp-guide-step:hover {
+    box-shadow: 0 18px 34px rgba(28,58,38,.11), 0 5px 12px rgba(28,58,38,.045), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.tp-metric-highlight {
+    border-color: rgba(200,233,138,.2);
+    box-shadow: 0 13px 28px rgba(18,59,39,.19), inset 0 1px 0 rgba(255,255,255,.13);
+}
+.tp-metric-highlight::before { background: linear-gradient(115deg,rgba(255,255,255,.13),transparent 48%); opacity: .7; }
+.tp-category-card {
+    isolation: isolate; border: 1px solid rgba(255,255,255,.58);
+    box-shadow: 0 8px 19px rgba(27,57,38,.07), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.tp-category-card::after {
+    content: ""; position: absolute; width: 70%; height: 160%; top: -35%; left: -95%;
+    transform: rotate(24deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);
+    transition: left .55s ease; pointer-events: none; z-index: 0;
+}
+.tp-category-card:hover::after { left: 125%; }
+.tp-category-card > * { position: relative; z-index: 1; }
+.tp-trending-art {
+    isolation: isolate;
+    background-image: radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.68),transparent 58%),linear-gradient(145deg,#e7f6c9,#cce89b);
+}
+.tp-art-2 { background-image: radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.75),transparent 58%),linear-gradient(145deg,#eff4e8,#d8e7d1); }
+.tp-art-3 { background-image: radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.7),transparent 58%),linear-gradient(145deg,#f8eade,#ebd2bf); }
+.tp-trending-art::after {
+    content: ""; position: absolute; inset: 0; border-bottom: 1px solid rgba(255,255,255,.7);
+    background: linear-gradient(120deg,rgba(255,255,255,.24),transparent 42%,rgba(255,255,255,.08)); pointer-events: none;
+}
+/* Give a lone group card a more deliberate width instead of a one-third column. */
+.tp-trending-grid:has(.tp-trending-card:only-child) { grid-template-columns: minmax(0,680px); }
+.tp-trending-grid:has(.tp-trending-card:only-child) .tp-trending-card { width: 100%; }
+.tp-primary,.tp-secondary,.tp-join-group {
+    position: relative; isolation: isolate; overflow: hidden;
+    box-shadow: 0 6px 15px rgba(17,52,33,.13), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.tp-primary::after,.tp-secondary::after,.tp-join-group::after {
+    content: ""; position: absolute; inset: -30% auto -30% -75%; width: 42%; transform: skewX(-22deg);
+    background: linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+    transition: left .55s ease; pointer-events: none; z-index: -1;
+}
+.tp-primary:hover::after,.tp-secondary:hover::after,.tp-join-group:hover::after { left: 135%; }
+.tp-primary {
+    background: linear-gradient(135deg,#dff7a9,#c8e98a 72%,#b9dc78);
+    box-shadow: 0 7px 17px rgba(153,190,92,.22), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.tp-join-group { box-shadow: 0 7px 16px rgba(17,52,33,.16), inset 0 1px 0 rgba(255,255,255,.16); }
+.tp-guide { box-shadow: 0 12px 28px rgba(40,75,43,.055), inset 0 1px 0 rgba(255,255,255,.75); }
+.tp-guide-step-dark { box-shadow: 0 10px 22px rgba(16,43,32,.17), inset 0 1px 0 rgba(255,255,255,.15); }
+@media (max-width: 767.98px) {
+    .tp-trending-grid:has(.tp-trending-card:only-child) { grid-template-columns: minmax(0,1fr); }
+    .tp-hero { box-shadow: 0 15px 30px rgba(24,75,47,.15), inset 0 1px 0 rgba(255,255,255,.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tp-category-card::after,.tp-primary::after,.tp-secondary::after,.tp-join-group::after { transition: none; }
+}
+
+/* =========================================
+   STICKY SIDEBAR — FINAL OVERRIDE
+   ========================================= */
+
+@media (min-width: 992px) {
+    .tp-sidebar {
+        position: sticky !important;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        min-height: 100vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+        z-index: 100;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA - PREMIUM CATEGORY IMAGE CARDS
+========================================= */
+
+.tp-category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.tp-category-card {
+    position: relative;
+    isolation: isolate;
+    min-height: 195px;
+    display: flex;
+    align-items: flex-end;
+    padding: 22px;
+    overflow: hidden;
+    border-radius: 20px;
+
+    background-color: #244b37;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    color: #fff;
+    text-decoration: none;
+
+    box-shadow:
+            0 12px 28px rgba(20, 48, 34, 0.16),
+            inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+    transition:
+            transform 0.3s ease,
+            box-shadow 0.3s ease;
+}
+
+/* Dark gradient for readable category titles */
+.tp-category-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    background: linear-gradient(
+            180deg,
+            rgba(8, 22, 15, 0.02) 10%,
+            rgba(8, 22, 15, 0.82) 100%
+    );
+
+    transition: opacity 0.3s ease;
+}
+
+/* Glossy reflection */
+.tp-category-card::after {
+    content: "";
+    position: absolute;
+    top: -70%;
+    left: -65%;
+    z-index: 1;
+
+    width: 65%;
+    height: 240%;
+
+    transform: rotate(28deg);
+
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.24),
+            transparent
+    );
+
+    transition: left 0.65s ease;
+    pointer-events: none;
+}
+
+.tp-category-card:hover {
+    transform: translateY(-6px);
+
+    box-shadow:
+            0 22px 42px rgba(20, 48, 34, 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+
+    color: #fff;
+}
+
+.tp-category-card:hover::after {
+    left: 125%;
+}
+
+.tp-category-card:hover::before {
+    opacity: 0.88;
+}
+
+.tp-category-card strong {
+    position: relative;
+    z-index: 2;
+
+    max-width: 85%;
+
+    color: #fff;
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Glass-style arrow indicator */
+.tp-category-arrow {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 2;
+
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 50%;
+
+    color: #fff;
+    background: rgba(255, 255, 255, 0.17);
+
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+
+    transition:
+            background 0.3s ease,
+            transform 0.3s ease;
+}
+
+.tp-category-card:hover .tp-category-arrow {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateX(3px);
+}
+
+/* Tablet */
+@media (max-width: 991.98px) {
+    .tp-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tp-category-card {
+        min-height: 185px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+    .tp-category-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .tp-category-card {
+        min-height: 175px;
+        border-radius: 17px;
+    }
+}
+
+/* Respect reduced-motion accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+    .tp-category-card,
+    .tp-category-card::before,
+    .tp-category-card::after,
+    .tp-category-arrow {
+        transition: none;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA — PREMIUM TRADING STATISTICS
+   ========================================= */
+
+.tp-metric-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(207, 224, 202, 0.9);
+    border-radius: 20px;
+    background: linear-gradient(
+            145deg,
+            #ffffff 0%,
+            #fbfdf9 65%,
+            #f2f7ed 100%
+    );
+    box-shadow:
+            0 12px 25px rgba(28, 65, 43, 0.065),
+            0 3px 7px rgba(28, 65, 43, 0.035),
+            inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition:
+            transform 0.3s ease,
+            box-shadow 0.3s ease,
+            border-color 0.3s ease;
+}
+
+/* Subtle emerald accent */
+.tp-metric-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 3px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(
+            90deg,
+            #8dbb65,
+            #c8e98a,
+            #6eaa77
+    );
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+/* Glossy reflection */
+.tp-metric-card::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -80%;
+    left: -85%;
+    width: 65%;
+    height: 250%;
+    transform: rotate(28deg);
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.65),
+            transparent
+    );
+    transition: left 0.7s ease;
+    pointer-events: none;
+}
+
+.tp-metric-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.tp-metric-card:hover {
+    transform: translateY(-6px);
+    border-color: #c5dcb9;
+    box-shadow:
+            0 20px 36px rgba(28, 65, 43, 0.12),
+            0 6px 12px rgba(28, 65, 43, 0.05),
+            inset 0 1px 0 #ffffff;
+}
+
+.tp-metric-card:hover::before {
+    left: 135%;
+}
+
+/* Statistics icon refinement */
+.tp-metric-icon {
+    border: 1px solid rgba(112, 157, 91, 0.12);
+    background: linear-gradient(145deg, #f0f7e6, #deedcf);
+    box-shadow:
+            0 4px 10px rgba(64, 112, 66, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Highlighted dark statistics card */
+.tp-metric-highlight {
+    border-color: rgba(200, 233, 138, 0.28);
+    background:
+            radial-gradient(
+                    circle at 100% 0%,
+                    rgba(200, 233, 138, 0.2),
+                    transparent 42%
+            ),
+            linear-gradient(145deg, #1d583a, #102b20);
+    box-shadow:
+            0 13px 29px rgba(18, 59, 39, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.17);
+}
+
+.tp-metric-highlight::after {
+    background: linear-gradient(
+            90deg,
+            #d9f19e,
+            #ffffff,
+            #a8d477
+    );
+}
+
+.tp-metric-highlight .tp-metric-icon {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: linear-gradient(145deg, #e4f7b9, #c8e98a);
+}
+
+.tp-metric-highlight:hover {
+    border-color: rgba(200, 233, 138, 0.5);
+    box-shadow:
+            0 21px 39px rgba(18, 59, 39, 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .tp-metric-card,
+    .tp-metric-card::before {
+        transition: none;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA — PREMIUM TRENDING GROUP BUYS
+   ========================================= */
+
+/* Floating group cards */
+.tp-trending-card {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgba(205, 224, 197, 0.85);
+    border-radius: 22px;
+    background: linear-gradient(145deg, #ffffff, #f9fcf6);
+    box-shadow:
+            0 12px 27px rgba(25, 62, 40, 0.075),
+            0 3px 8px rgba(25, 62, 40, 0.035),
+            inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition:
+            transform 0.35s ease,
+            box-shadow 0.35s ease,
+            border-color 0.35s ease;
+}
+
+.tp-trending-card:hover {
+    transform: translateY(-7px);
+    border-color: #bcd6aa;
+    box-shadow:
+            0 22px 40px rgba(25, 62, 40, 0.13),
+            0 6px 13px rgba(25, 62, 40, 0.05),
+            inset 0 1px 0 #ffffff;
+}
+
+/* Product artwork panel */
+.tp-trending-art {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+/* Moving glossy reflection */
+.tp-trending-art::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -65%;
+    left: -80%;
+    width: 55%;
+    height: 230%;
+    transform: rotate(28deg);
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.62),
+            transparent
+    );
+    transition: left 0.75s ease;
+    pointer-events: none;
+}
+
+.tp-trending-card:hover .tp-trending-art::before {
+    left: 135%;
+}
+
+.tp-trending-art > svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 9px 10px rgba(39, 78, 44, 0.12));
+    transition: transform 0.4s ease, filter 0.4s ease;
+}
+
+.tp-trending-card:hover .tp-trending-art > svg {
+    transform: scale(1.13) rotate(-5deg);
+    filter: drop-shadow(0 13px 13px rgba(39, 78, 44, 0.18));
+}
+
+/* Glass-style open badge */
+.tp-open-badge {
+    z-index: 3;
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 30px;
+    background: rgba(20, 57, 37, 0.88);
+    color: #d9f19e;
+    box-shadow:
+            0 5px 13px rgba(16, 43, 29, 0.17),
+            inset 0 1px 0 rgba(255, 255, 255, 0.17);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+}
+
+/* Card information */
+.tp-trending-content {
+    padding: 21px;
+}
+
+.tp-trending-group-title {
+    align-items: center;
+}
+
+.tp-trending-content h3 {
+    color: #193e2c;
+    letter-spacing: -0.35px;
+}
+
+.tp-trending-price {
+    color: #23613d;
+    font-weight: 850;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Refined purchasing progress */
+.tp-progress-track {
+    height: 10px;
+    margin-top: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(111, 150, 91, 0.1);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #edf2e9, #e3ebdd);
+    box-shadow: inset 0 2px 4px rgba(33, 62, 39, 0.07);
+}
+
+.tp-progress-fill {
+    position: relative;
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(
+            90deg,
+            #39764b,
+            #76ad59 65%,
+            #c5e58a
+    );
+    box-shadow:
+            0 0 9px rgba(116, 177, 84, 0.23),
+            inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transition: width 0.8s ease;
+}
+
+.tp-progress-label {
+    margin-top: 9px;
+    font-size: 11px;
+}
+
+.tp-progress-label strong {
+    color: #28603d;
+    font-weight: 800;
+}
+
+/* Premium group action button */
+.tp-join-group {
+    min-height: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #205b3b, #123d29);
+    color: #ffffff;
+    font-weight: 750;
+    letter-spacing: 0.1px;
+    box-shadow:
+            0 8px 17px rgba(20, 65, 40, 0.19),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease,
+            background 0.25s ease;
+}
+
+.tp-join-group:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #34794d, #1d5938);
+    box-shadow:
+            0 12px 22px rgba(20, 65, 40, 0.23),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .tp-trending-card,
+    .tp-trending-art::before,
+    .tp-trending-art > svg,
+    .tp-progress-fill,
+    .tp-join-group {
+        transition: none;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA — PREMIUM GETTING STARTED
+   ========================================= */
+
+/* Refined guide container */
+.tp-guide {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgba(202, 220, 190, 0.9);
+    border-radius: 25px;
+    background:
+            radial-gradient(
+                    circle at 100% 0%,
+                    rgba(255, 255, 255, 0.8),
+                    transparent 40%
+            ),
+            linear-gradient(140deg, #edf4e5, #dcebd3);
+    box-shadow:
+            0 15px 32px rgba(35, 72, 43, 0.075),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Heading refinement */
+.tp-guide-heading > div > span {
+    color: #56804b;
+    letter-spacing: 1.5px;
+}
+
+.tp-guide-heading h2 {
+    color: #173e2b;
+    letter-spacing: -1px;
+}
+
+.tp-guide-heading p {
+    color: #637762;
+}
+
+/* Individual step cards */
+.tp-guide-step {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    background: linear-gradient(
+            145deg,
+            #ffffff,
+            #f7faf3
+    );
+    box-shadow:
+            0 10px 22px rgba(29, 64, 39, 0.065),
+            0 2px 6px rgba(29, 64, 39, 0.025),
+            inset 0 1px 0 #ffffff;
+    transition:
+            transform 0.3s ease,
+            box-shadow 0.3s ease,
+            border-color 0.3s ease;
+}
+
+/* Moving reflection */
+.tp-guide-step::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -65%;
+    left: -85%;
+    width: 55%;
+    height: 230%;
+    transform: rotate(28deg);
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.65),
+            transparent
+    );
+    transition: left 0.75s ease;
+    pointer-events: none;
+}
+
+.tp-guide-step:hover {
+    transform: translateY(-6px);
+    border-color: #c7ddb9;
+    box-shadow:
+            0 19px 33px rgba(29, 64, 39, 0.12),
+            0 5px 12px rgba(29, 64, 39, 0.04),
+            inset 0 1px 0 #ffffff;
+}
+
+.tp-guide-step:hover::after {
+    left: 140%;
+}
+
+/* Keep step content above reflections */
+.tp-guide-step > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Elegant step numbers */
+.tp-guide-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 47px;
+    height: 47px;
+    margin-bottom: 17px;
+    border: 1px solid rgba(117, 159, 91, 0.2);
+    border-radius: 15px;
+    background: linear-gradient(
+            145deg,
+            #f0f8e6,
+            #dceecb
+    );
+    color: #427244;
+    font-size: 23px;
+    box-shadow:
+            0 5px 12px rgba(55, 103, 59, 0.09),
+            inset 0 1px 0 #ffffff;
+    transition: transform 0.3s ease;
+}
+
+.tp-guide-step:hover .tp-guide-number {
+    transform: translateY(-2px) scale(1.06);
+}
+
+/* Step headings and descriptions */
+.tp-guide-step h3 {
+    color: #1c422e;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+}
+
+.tp-guide-step p {
+    color: #6b7b6d;
+    font-size: 11.5px;
+    line-height: 1.75;
+}
+
+/* Step navigation links */
+.tp-guide-step > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #39734a;
+    font-weight: 800;
+    transition: gap 0.25s ease, color 0.25s ease;
+}
+
+.tp-guide-step > a:hover {
+    gap: 11px;
+    color: #1c5734;
+}
+
+/* Premium dark third step */
+.tp-guide-step-dark {
+    border-color: rgba(200, 233, 138, 0.25);
+    background:
+            radial-gradient(
+                    circle at 100% 0%,
+                    rgba(200, 233, 138, 0.17),
+                    transparent 45%
+            ),
+            linear-gradient(145deg, #20583a, #102b20);
+    box-shadow:
+            0 13px 27px rgba(18, 59, 39, 0.19),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.tp-guide-step-dark:hover {
+    border-color: rgba(200, 233, 138, 0.55);
+    box-shadow:
+            0 21px 37px rgba(18, 59, 39, 0.25),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.tp-guide-step-dark .tp-guide-number {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: linear-gradient(145deg, #e5f7c0, #c8e98a);
+    color: #245335;
+}
+
+.tp-guide-step-dark h3 {
+    color: #ffffff;
+}
+
+.tp-guide-step-dark p {
+    color: #d0dfd3;
+}
+
+.tp-guide-step-dark > a {
+    color: #d9f19e;
+}
+
+.tp-guide-step-dark > a:hover {
+    color: #ffffff;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .tp-guide-step,
+    .tp-guide-step::after,
+    .tp-guide-number,
+    .tp-guide-step > a {
+        transition: none;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA — PREMIUM HERO BANNER FINISH
+   ========================================= */
+
+.tp-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(224, 248, 211, 0.3);
+    border-radius: 27px;
+
+    background:
+            radial-gradient(
+                    ellipse at 82% 12%,
+                    rgba(207, 240, 158, 0.27),
+                    transparent 30%
+            ),
+            radial-gradient(
+                    ellipse at 4% 100%,
+                    rgba(116, 181, 126, 0.2),
+                    transparent 38%
+            ),
+            linear-gradient(
+                    120deg,
+                    #103523 0%,
+                    #195638 48%,
+                    #286c45 100%
+            );
+
+    box-shadow:
+            0 24px 48px rgba(19, 65, 40, 0.2),
+            0 8px 17px rgba(19, 65, 40, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.24);
+
+    transition:
+            box-shadow 0.35s ease,
+            border-color 0.35s ease;
+}
+
+/* Broad moving glass reflection */
+.tp-hero::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+
+    background: linear-gradient(
+            125deg,
+            rgba(255, 255, 255, 0.09),
+            transparent 38%,
+            rgba(217, 241, 158, 0.06)
+    );
+
+    pointer-events: none;
+}
+
+/* Fine luminous lower edge */
+.tp-hero::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 7%;
+    right: 7%;
+    bottom: 0;
+    height: 1px;
+
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(217, 241, 158, 0.65),
+            rgba(255, 255, 255, 0.75),
+            rgba(217, 241, 158, 0.65),
+            transparent
+    );
+
+    pointer-events: none;
+}
+
+.tp-hero:hover {
+    border-color: rgba(224, 248, 211, 0.48);
+
+    box-shadow:
+            0 29px 55px rgba(19, 65, 40, 0.24),
+            0 10px 20px rgba(19, 65, 40, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* No animated reflection on hover */
+.tp-hero:hover::before {
+    left: 0;
+}
+
+/* Keep text and buttons above decorative layers */
+.tp-hero-content {
+    position: relative;
+    z-index: 3;
+}
+
+.tp-hero h2 {
+    color: #ffffff;
+    text-shadow: 0 3px 15px rgba(0, 0, 0, 0.13);
+}
+
+.tp-hero p {
+    color: rgba(239, 249, 239, 0.86);
+}
+
+/* Glass-style collective buying label */
+.tp-eyebrow {
+    border: 1px solid rgba(217, 241, 158, 0.27);
+    border-radius: 30px;
+
+    background: linear-gradient(
+            135deg,
+            rgba(217, 241, 158, 0.17),
+            rgba(255, 255, 255, 0.055)
+    );
+
+    box-shadow:
+            0 5px 14px rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.15);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.tp-eyebrow-dot {
+    box-shadow: 0 0 10px rgba(217, 241, 158, 0.85);
+}
+
+/* Refined primary action */
+.tp-primary {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 13px;
+
+    background: linear-gradient(
+            135deg,
+            #e7f9bf,
+            #c8e98a 65%,
+            #b6dc74
+    );
+
+    color: #173c29;
+
+    box-shadow:
+            0 9px 20px rgba(0, 0, 0, 0.17),
+            inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.tp-primary:hover {
+    background: linear-gradient(
+            135deg,
+            #f0ffce,
+            #d9f19e
+    );
+
+    color: #173c29;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+            0 13px 25px rgba(0, 0, 0, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Glass secondary action */
+.tp-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 13px;
+
+    background: rgba(255, 255, 255, 0.075);
+    color: #ffffff;
+
+    box-shadow:
+            0 7px 17px rgba(0, 0, 0, 0.09),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.tp-secondary:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: #17432d;
+    transform: translateY(-3px);
+
+    box-shadow:
+            0 11px 22px rgba(0, 0, 0, 0.15),
+            inset 0 1px 0 #ffffff;
+}
+
+/* Refine the existing dashboard illustration */
+.tp-hero-illustration {
+    z-index: 2;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.12));
+    transition:
+            transform 0.45s ease,
+            filter 0.45s ease;
+}
+
+.tp-hero:hover .tp-hero-illustration {
+    transform: translateY(-4px) scale(1.025);
+    filter: drop-shadow(0 17px 22px rgba(0, 0, 0, 0.18));
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .tp-hero,
+    .tp-hero::before,
+    .tp-primary,
+    .tp-secondary,
+    .tp-hero-illustration {
+        transition: none;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA — PREMIUM SIDEBAR FINISH
+   ========================================= */
+
+.tp-sidebar {
+    background:
+            radial-gradient(
+                    circle at 15% 5%,
+                    rgba(255, 255, 255, 0.07),
+                    transparent 30%
+            ),
+            linear-gradient(
+                    155deg,
+                    #0d291d 0%,
+                    #153b29 55%,
+                    #1b4932 100%
+            );
+
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+
+    box-shadow:
+            10px 0 30px rgba(10, 37, 24, 0.13),
+            inset -1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+.tp-sidebar-label {
+    color: #b2c9b8;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+/* Navigation links */
+.tp-nav-link {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    transition:
+            background 0.25s ease,
+            border-color 0.25s ease,
+            transform 0.25s ease,
+            box-shadow 0.25s ease;
+}
+
+.tp-nav-link:hover {
+    background: rgba(255, 255, 255, 0.085);
+    border-color: rgba(255, 255, 255, 0.09);
+    transform: translateX(3px);
+}
+
+/* Active navigation */
+.tp-nav-link.active {
+    background: linear-gradient(
+            110deg,
+            rgba(91, 153, 101, 0.76),
+            rgba(43, 102, 66, 0.94)
+    );
+
+    border-color: rgba(218, 245, 180, 0.2);
+
+    box-shadow:
+            0 7px 17px rgba(0, 0, 0, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.tp-active-dot {
+    width: 7px;
+    height: 7px;
+    background: #d9f19e;
+    box-shadow: 0 0 8px rgba(217, 241, 158, 0.55);
+}
+
+/* Logout area */
+.tp-sidebar-bottom {
+    border-color: rgba(255, 255, 255, 0.13);
+}
+
+.tp-logout {
+    border: 1px solid transparent;
+    border-radius: 11px;
+    transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+}
+
+.tp-logout:hover {
+    background: rgba(255, 255, 255, 0.075);
+    border-color: rgba(255, 255, 255, 0.09);
+    color: #d9f19e;
+}
+
+/* Keyboard accessibility */
+.tp-nav-link:focus-visible,
+.tp-logout:focus-visible {
+    outline: 2px solid #d9f19e;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-nav-link,
+    .tp-logout {
+        transition: none;
+    }
+}
+
+/* =========================================
+   TRADEPAMOJA — PREMIUM DASHBOARD HEADER
+   ========================================= */
+
+.tp-header {
+    min-height: 62px;
+    margin-bottom: 30px;
+    gap: 20px;
+}
+
+.tp-header-eyebrow {
+    color: #78917e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.tp-header h1 {
+    color: #153d2a;
+    font-size: 28px;
+    font-weight: 850;
+    letter-spacing: -1.1px;
+    line-height: 1.2;
+}
+
+/* Logged-in user profile capsule */
+.tp-user-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 10px 15px;
+
+    border: 1px solid rgba(205, 220, 199, 0.8);
+    border-radius: 15px;
+
+    background: linear-gradient(
+            135deg,
+            #ffffff,
+            #f5f8f1
+    );
+
+    box-shadow:
+            0 5px 16px rgba(27, 65, 40, 0.055),
+            inset 0 1px 0 #ffffff;
+
+    transition:
+            border-color 0.25s ease,
+            box-shadow 0.25s ease;
+}
+
+.tp-user-info:hover {
+    border-color: #c5d9b9;
+
+    box-shadow:
+            0 8px 20px rgba(27, 65, 40, 0.09),
+            inset 0 1px 0 #ffffff;
+}
+
+/* Trader role badge */
+.tp-role {
+    padding: 6px 11px;
+    border: 1px solid rgba(104, 150, 88, 0.16);
+    border-radius: 30px;
+
+    background: linear-gradient(
+            135deg,
+            #edf5df,
+            #dfeecd
+    );
+
+    color: #315d37;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* Account email */
+.tp-user-email {
+    color: #58695d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Responsive header */
+@media (max-width: 767.98px) {
+    .tp-header {
+        gap: 13px;
+        margin-bottom: 23px;
+    }
+
+    .tp-header h1 {
+        font-size: 23px;
+    }
+
+    .tp-user-info {
+        padding: 8px 11px;
+        border-radius: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-user-info {
+        transition: none;
+    }
+}
+/* =========================================
+   TRADEPAMOJA — PREMIUM DASHBOARD FOOTER
+========================================= */
+
+.tp-dashboard-footer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 28px;
+    padding: 22px 8px 8px;
+    border-top: 1px solid rgba(194, 211, 188, 0.65);
+    color: #718174;
+    font-size: 11px;
+}
+
+.tp-dashboard-footer strong {
+    color: #17452e;
+    font-size: 13px;
+    font-weight: 850;
+    letter-spacing: -0.3px;
+}
+
+.tp-dashboard-footer span {
+    color: #7b897d;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+@media (max-width: 767.98px) {
+    .tp-dashboard-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-dashboard-footer {
+        transition: none;
+    }
+}
