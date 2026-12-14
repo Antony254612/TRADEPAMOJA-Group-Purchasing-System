@@ -92,6 +92,19 @@ function Suppliers() {
         });
     }, [suppliers, searchTerm]);
 
+    const verifiedCount = useMemo(
+        () => suppliers.filter((supplier) => supplier.is_verified).length,
+        [suppliers]
+    );
+
+    const locationCount = useMemo(() => {
+        const locations = suppliers
+            .map((supplier) => supplier.location?.trim().toLowerCase())
+            .filter(Boolean);
+
+        return new Set(locations).size;
+    }, [suppliers]);
+
     const handleRetry = () => {
         setRetryCount((previous) => previous + 1);
     };
@@ -147,16 +160,8 @@ function Suppliers() {
 
                             <button
                                 type="button"
+                                className="suppliers-logout-button"
                                 onClick={handleLogout}
-                                style={{
-                                    background: 'transparent',
-                                    border: 'none',
-                                    color: '#dce8df',
-                                    fontSize: '13px',
-                                    fontFamily: 'inherit',
-                                    cursor: 'pointer',
-                                    whiteSpace: 'nowrap',
-                                }}
                             >
                                 Log Out
                             </button>
@@ -175,7 +180,10 @@ function Suppliers() {
                                 Login
                             </Link>
 
-                            <Link to="/register">
+                            <Link
+                                to="/register"
+                                className="suppliers-get-started"
+                            >
                                 Get Started
                             </Link>
                         </>
@@ -192,49 +200,115 @@ function Suppliers() {
                         Trusted Business Partners
                     </span>
 
-                    <h1>Discover Verified Suppliers</h1>
+                    <h1>
+                        Discover Verified Suppliers
+                    </h1>
 
                     <p>
-                        Connect with verified wholesale suppliers and
-                        discover businesses offering products for
-                        collective purchasing.
+                        Connect with wholesale suppliers and discover
+                        businesses offering products for collective
+                        purchasing. Find reliable partners for your
+                        trading needs.
                     </p>
                 </section>
 
-                {/* SEARCH */}
+                {/* SUPPLIER OVERVIEW */}
                 {!loading && !error && suppliers.length > 0 && (
-                    <section className="suppliers-toolbar">
-                        <div className="suppliers-search">
-                            <span className="suppliers-search-icon">
-                                ⌕
+                    <section className="suppliers-overview">
+
+                        <div className="suppliers-overview-item">
+                            <span className="suppliers-overview-number">
+                                {suppliers.length}
                             </span>
 
-                            <input
-                                type="search"
-                                placeholder="Search suppliers by name, description or location..."
-                                value={searchTerm}
-                                onChange={(event) =>
-                                    setSearchTerm(event.target.value)
-                                }
-                                aria-label="Search suppliers"
-                            />
+                            <span className="suppliers-overview-label">
+                                Registered suppliers
+                            </span>
+                        </div>
 
-                            {searchTerm && (
-                                <button
-                                    type="button"
-                                    className="suppliers-clear-search"
-                                    onClick={clearSearch}
-                                    aria-label="Clear search"
+                        <div className="suppliers-overview-item">
+                            <span className="suppliers-overview-number">
+                                {verifiedCount}
+                            </span>
+
+                            <span className="suppliers-overview-label">
+                                Verified suppliers
+                            </span>
+                        </div>
+
+                        <div className="suppliers-overview-item">
+                            <span className="suppliers-overview-number">
+                                {locationCount}
+                            </span>
+
+                            <span className="suppliers-overview-label">
+                                Business locations
+                            </span>
+                        </div>
+
+                    </section>
+                )}
+
+                {/* SEARCH AND RESULTS */}
+                {!loading && !error && suppliers.length > 0 && (
+                    <section className="suppliers-discovery">
+
+                        <div className="suppliers-discovery-heading">
+                            <div>
+                                <span className="suppliers-eyebrow">
+                                    Supplier directory
+                                </span>
+
+                                <h2>
+                                    Find your business partner
+                                </h2>
+                            </div>
+
+                            <span className="suppliers-directory-count">
+                                {filteredSuppliers.length} found
+                            </span>
+                        </div>
+
+                        <div className="suppliers-toolbar">
+                            <div className="suppliers-search">
+                                <span
+                                    className="suppliers-search-icon"
+                                    aria-hidden="true"
                                 >
-                                    ×
-                                </button>
-                            )}
+                                    ⌕
+                                </span>
+
+                                <input
+                                    type="search"
+                                    placeholder="Search by business name, description or location..."
+                                    value={searchTerm}
+                                    onChange={(event) =>
+                                        setSearchTerm(event.target.value)
+                                    }
+                                    aria-label="Search suppliers"
+                                />
+
+                                {searchTerm && (
+                                    <button
+                                        type="button"
+                                        className="suppliers-clear-search"
+                                        onClick={clearSearch}
+                                        aria-label="Clear search"
+                                    >
+                                        ×
+                                    </button>
+                                )}
+                            </div>
                         </div>
 
                         <p className="suppliers-results-count">
-                            Showing <strong>{filteredSuppliers.length}</strong>{' '}
-                            of <strong>{suppliers.length}</strong> suppliers
+                            Showing{' '}
+                            <strong>{filteredSuppliers.length}</strong>{' '}
+                            of{' '}
+                            <strong>{suppliers.length}</strong>{' '}
+                            suppliers
                         </p>
+
                     </section>
                 )}
 
@@ -242,17 +316,31 @@ function Suppliers() {
                 {loading && (
                     <div className="suppliers-message">
                         <div className="suppliers-spinner"></div>
-                        <h3>Loading suppliers</h3>
-                        <p>Please wait while we find verified suppliers.</p>
+
+                        <h3>
+                            Loading suppliers
+                        </h3>
+
+                        <p>
+                            Please wait while we find verified suppliers.
+                        </p>
                     </div>
                 )}
 
                 {/* ERROR */}
                 {!loading && error && (
                     <div className="suppliers-message suppliers-error">
-                        <div className="suppliers-message-icon">!</div>
-                        <h3>Unable to load suppliers</h3>
-                        <p>{error}</p>
+                        <div className="suppliers-message-icon">
+                            !
+                        </div>
+
+                        <h3>
+                            Unable to load suppliers
+                        </h3>
+
+                        <p>
+                            {error}
+                        </p>
 
                         <button
                             type="button"
@@ -267,8 +355,14 @@ function Suppliers() {
                 {/* EMPTY SUPPLIERS */}
                 {!loading && !error && suppliers.length === 0 && (
                     <div className="suppliers-message">
-                        <div className="suppliers-message-icon">♧</div>
-                        <h3>No verified suppliers available</h3>
+                        <div className="suppliers-message-icon">
+                            ▦
+                        </div>
+
+                        <h3>
+                            No verified suppliers available
+                        </h3>
+
                         <p>
                             There are currently no verified suppliers
                             available. Please check again later.
@@ -282,8 +376,14 @@ function Suppliers() {
                     suppliers.length > 0 &&
                     filteredSuppliers.length === 0 && (
                         <div className="suppliers-message">
-                            <div className="suppliers-message-icon">⌕</div>
-                            <h3>No matching suppliers found</h3>
+                            <div className="suppliers-message-icon">
+                                ⌕
+                            </div>
+
+                            <h3>
+                                No matching suppliers found
+                            </h3>
+
                             <p>
                                 We couldn't find a supplier matching
                                 "{searchTerm}". Try another search term.
@@ -310,31 +410,50 @@ function Suppliers() {
                                     className="supplier-card"
                                     key={supplier.id}
                                 >
+
                                     <div className="supplier-card-top">
+
                                         <div className="supplier-icon">
-                                            ♧
+                                            ▦
                                         </div>
 
-                                        {supplier.is_verified && (
+                                        {supplier.is_verified ? (
                                             <span className="supplier-verified">
                                                 <span className="supplier-verified-dot"></span>
                                                 Verified Supplier
                                             </span>
+                                        ) : (
+                                            <span className="supplier-unverified">
+                                                Verification pending
+                                            </span>
                                         )}
+
                                     </div>
 
-                                    <h2>
-                                        {supplier.business_name ||
-                                            'Unnamed Business'}
-                                    </h2>
+                                    <div className="supplier-card-content">
 
-                                    <p className="supplier-description">
-                                        {supplier.business_description ||
-                                            'No business description available.'}
-                                    </p>
+                                        <span className="supplier-card-eyebrow">
+                                            WHOLESALE BUSINESS
+                                        </span>
+
+                                        <h2>
+                                            {supplier.business_name ||
+                                                'Unnamed Business'}
+                                        </h2>
+
+                                        <p className="supplier-description">
+                                            {supplier.business_description ||
+                                                'No business description available.'}
+                                        </p>
+
+                                    </div>
 
                                     <div className="supplier-location">
-                                        <span className="supplier-location-icon">
+
+                                        <span
+                                            className="supplier-location-icon"
+                                            aria-hidden="true"
+                                        >
                                             ⌖
                                         </span>
 
@@ -348,7 +467,21 @@ function Suppliers() {
                                                     'Location not provided'}
                                             </strong>
                                         </div>
+
                                     </div>
+
+                                    <div className="supplier-card-footer">
+                                        <span>
+                                            {supplier.is_verified
+                                                ? 'Verified business partner'
+                                                : 'Supplier profile'}
+                                        </span>
+
+                                        <span className="supplier-card-footer-mark">
+                                            TradePamoja
+                                        </span>
+                                    </div>
+
                                 </article>
                             ))}
 
@@ -357,38 +490,26 @@ function Suppliers() {
 
                 {/* PUBLIC VISITOR CALL TO ACTION */}
                 {!isAuthenticated && (
-                    <section
-                        style={{
-                            marginTop: '40px',
-                            padding: '28px',
-                            borderRadius: '14px',
-                            background: '#e7efd9',
-                            textAlign: 'center',
-                        }}
-                    >
-                        <h2 style={{ color: '#18352b', marginBottom: '10px' }}>
+                    <section className="suppliers-visitor-cta">
+
+                        <span className="suppliers-eyebrow">
+                            Grow together
+                        </span>
+
+                        <h2>
                             Are you a supplier or a trader?
                         </h2>
 
-                        <p style={{ color: '#536b4e', marginBottom: '18px' }}>
+                        <p>
                             Join TradePamoja to connect with wholesale
                             businesses and participate in collective
                             purchasing opportunities.
                         </p>
 
-                        <Link
-                            to="/register"
-                            style={{
-                                display: 'inline-block',
-                                padding: '12px 22px',
-                                borderRadius: '8px',
-                                background: '#234b36',
-                                color: '#fff',
-                                fontWeight: '700',
-                            }}
-                        >
+                        <Link to="/register">
                             Get Started
                         </Link>
+
                     </section>
                 )}
 

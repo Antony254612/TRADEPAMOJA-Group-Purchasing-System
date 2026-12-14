@@ -5,6 +5,7 @@ from .models import Product
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    is_available = serializers.BooleanField(default=True)
 
     class Meta:
         model = Product
