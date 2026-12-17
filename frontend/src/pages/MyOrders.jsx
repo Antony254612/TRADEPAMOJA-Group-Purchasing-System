@@ -30,7 +30,9 @@ function formatDate(value) {
 }
 
 function getStatusClass(status) {
-    return String(status || 'UNKNOWN').toLowerCase().replaceAll('_', '-');
+    return String(status || 'UNKNOWN')
+        .toLowerCase()
+        .replaceAll('_', '-');
 }
 
 function MyOrders() {
@@ -189,11 +191,10 @@ function MyOrders() {
                 ...previous,
                 [allocationId]: {
                     type: 'warning',
-                    text: (
-                        'An earlier M-Pesa payment requires reconciliation. '
-                        + 'Please wait until its status has been verified '
-                        + 'before initiating another payment.'
-                    ),
+                    text:
+                        'An earlier M-Pesa payment requires reconciliation. ' +
+                        'Please wait until its status has been verified ' +
+                        'before initiating another payment.',
                 },
             }));
             return;
@@ -273,10 +274,10 @@ function MyOrders() {
                         text:
                             result.message ||
                             (
-                                'Your payment request may have reached Safaricom, '
-                                + 'but its outcome could not be confirmed. '
-                                + 'Do not initiate another payment until this '
-                                + 'transaction has been verified.'
+                                'Your payment request may have reached Safaricom, ' +
+                                'but its outcome could not be confirmed. ' +
+                                'Do not initiate another payment until this ' +
+                                'transaction has been verified.'
                             ),
                     },
                 }));
@@ -285,7 +286,8 @@ function MyOrders() {
                     ...previous,
                     [allocationId]: {
                         type: 'success',
-                        text: result.message ||
+                        text:
+                            result.message ||
                             'STK Push request accepted. Awaiting customer confirmation.',
                     },
                 }));
@@ -344,9 +346,13 @@ function MyOrders() {
 
             <main className="my-orders-main">
                 <section className="my-orders-intro">
-                    <div>
-                        <p className="my-orders-eyebrow">TRADER ACCOUNT</p>
+                    <div className="my-orders-intro-content">
+                        <p className="my-orders-eyebrow">
+                            TRADER ACCOUNT
+                        </p>
+
                         <h1>My Orders</h1>
+
                         <p>
                             Track your confirmed purchasing orders, product
                             allocations, M-Pesa payments and outstanding balances.
@@ -385,6 +391,14 @@ function MyOrders() {
                         </div>
 
                         <div className="orders-summary-card">
+                            <div className="orders-summary-icon">WAIT</div>
+                            <div>
+                                <p>Pending Payments</p>
+                                <h2>{formatPrice(totalPending)}</h2>
+                            </div>
+                        </div>
+
+                        <div className="orders-summary-card">
                             <div className="orders-summary-icon">BAL</div>
                             <div>
                                 <p>Outstanding Balance</p>
@@ -412,6 +426,7 @@ function MyOrders() {
                 {!loading && error && (
                     <div className="orders-error">
                         <p>{error}</p>
+
                         <button
                             type="button"
                             onClick={() => loadOrdersAndPayments(true)}
@@ -431,12 +446,15 @@ function MyOrders() {
                 {!loading && !error && allocations.length === 0 && (
                     <div className="orders-empty">
                         <div className="orders-empty-icon">ORD</div>
+
                         <h2>No orders yet</h2>
+
                         <p>
                             When your purchasing group closes and its order is
                             generated, your individual order allocation will
                             appear here.
                         </p>
+
                         <Link to="/groups" className="orders-browse-btn">
                             Explore Purchasing Groups
                         </Link>
@@ -447,7 +465,12 @@ function MyOrders() {
                     <section className="orders-list">
                         <div className="orders-section-heading">
                             <div>
+                                <p className="my-orders-eyebrow">
+                                    ORDER MANAGEMENT
+                                </p>
+
                                 <h2>Your Order Allocations</h2>
+
                                 <p>
                                     These are your individual portions of
                                     supplier orders.
@@ -478,7 +501,9 @@ function MyOrders() {
                                 records: [],
                             };
 
-                            const due = Number(allocation.total_amount_due || 0);
+                            const due = Number(
+                                allocation.total_amount_due || 0
+                            );
 
                             const balance = Math.max(
                                 0,
@@ -490,11 +515,12 @@ function MyOrders() {
                                 balance - summary.pending
                             );
 
-                            const requiresReconciliation = summary.records.some(
-                                (payment) =>
-                                    payment.status === 'PENDING' &&
-                                    payment.reconciliation_required === true
-                            );
+                            const requiresReconciliation =
+                                summary.records.some(
+                                    (payment) =>
+                                        payment.status === 'PENDING' &&
+                                        payment.reconciliation_required === true
+                                );
 
                             const paymentProgress = due > 0
                                 ? Math.min(100, (summary.paid / due) * 100)
@@ -502,7 +528,8 @@ function MyOrders() {
 
                             const orderPayments = [...summary.records].sort(
                                 (a, b) =>
-                                    new Date(b.created_at) - new Date(a.created_at)
+                                    new Date(b.created_at) -
+                                    new Date(a.created_at)
                             );
 
                             const isInitiating =
@@ -512,9 +539,12 @@ function MyOrders() {
                                 paymentMessages[allocation.id];
 
                             return (
-                                <article className="order-card" key={allocation.id}>
+                                <article
+                                    className="order-card"
+                                    key={allocation.id}
+                                >
                                     <div className="order-card-header">
-                                        <div>
+                                        <div className="order-card-title">
                                             <span className="order-reference">
                                                 ORDER #{allocation.order_id}
                                                 {' '}· ALLOCATION #{allocation.id}
@@ -524,11 +554,15 @@ function MyOrders() {
 
                                             <p>
                                                 Supplier:{' '}
-                                                <strong>{allocation.supplier}</strong>
+                                                <strong>
+                                                    {allocation.supplier}
+                                                </strong>
                                             </p>
                                         </div>
 
-                                        <span className={`order-status ${getStatusClass(allocation.order_status)}`}>
+                                        <span
+                                            className={`order-status ${getStatusClass(allocation.order_status)}`}
+                                        >
                                             {allocation.order_status}
                                         </span>
                                     </div>
@@ -536,7 +570,9 @@ function MyOrders() {
                                     <div className="order-information">
                                         <div>
                                             <span>Order Date</span>
-                                            <strong>{formatDate(allocation.created_at)}</strong>
+                                            <strong>
+                                                {formatDate(allocation.created_at)}
+                                            </strong>
                                         </div>
 
                                         <div>
@@ -561,29 +597,45 @@ function MyOrders() {
                                                 <span>Subtotal</span>
                                             </div>
 
-                                            {(allocation.items || []).map((item, index) => (
-                                                <div
-                                                    className="order-product-row"
-                                                    key={`${item.product}-${index}`}
-                                                >
-                                                    <strong>{item.product}</strong>
-                                                    <span>{item.quantity}</span>
-                                                    <span>{formatPrice(item.unit_price)}</span>
-                                                    <strong>{formatPrice(item.product_cost)}</strong>
-                                                </div>
-                                            ))}
+                                            {(allocation.items || []).map(
+                                                (item, index) => (
+                                                    <div
+                                                        className="order-product-row"
+                                                        key={`${item.product}-${index}`}
+                                                    >
+                                                        <strong>
+                                                            {item.product}
+                                                        </strong>
+
+                                                        <span>{item.quantity}</span>
+
+                                                        <span>
+                                                            {formatPrice(item.unit_price)}
+                                                        </span>
+
+                                                        <strong>
+                                                            {formatPrice(item.product_cost)}
+                                                        </strong>
+                                                    </div>
+                                                )
+                                            )}
                                         </div>
                                     </div>
 
                                     <div className="order-cost-breakdown">
                                         <div>
                                             <span>Product Cost</span>
-                                            <strong>{formatPrice(allocation.product_cost)}</strong>
+                                            <strong>
+                                                {formatPrice(allocation.product_cost)}
+                                            </strong>
                                         </div>
 
                                         <div>
                                             <span>Shared Expenses</span>
-                                            <strong>{formatPrice(allocation.shared_expense)}</strong>
+                                            <strong>
+                                                {formatPrice(allocation.shared_expense)}
+                                            </strong>
+
                                             <small className="order-cost-share-note">
                                                 {allocation.product_cost_share_percentage}% of combined product cost
                                             </small>
@@ -599,47 +651,73 @@ function MyOrders() {
                                         <div className="order-payment-heading">
                                             <div>
                                                 <h4>Payment Overview</h4>
+
                                                 <p>
                                                     Only successfully confirmed
                                                     payments reduce your balance.
                                                 </p>
                                             </div>
 
-                                            <span className={`payment-state ${
-                                                balance <= 0 ? 'paid' :
-                                                    summary.paid > 0 ? 'partial' : 'unpaid'
-                                            }`}>
-                                                {balance <= 0 ? 'PAID' :
-                                                    summary.paid > 0 ? 'PARTIALLY PAID' : 'UNPAID'}
+                                            <span
+                                                className={`payment-state ${
+                                                    balance <= 0
+                                                        ? 'paid'
+                                                        : summary.paid > 0
+                                                            ? 'partial'
+                                                            : 'unpaid'
+                                                }`}
+                                            >
+                                                {balance <= 0
+                                                    ? 'PAID'
+                                                    : summary.paid > 0
+                                                        ? 'PARTIALLY PAID'
+                                                        : 'UNPAID'}
                                             </span>
                                         </div>
 
-                                        <div className="payment-progress-track">
+                                        <div
+                                            className="payment-progress-track"
+                                            role="progressbar"
+                                            aria-label="Order payment progress"
+                                            aria-valuenow={Math.round(paymentProgress)}
+                                            aria-valuemin="0"
+                                            aria-valuemax="100"
+                                        >
                                             <div
                                                 className="payment-progress-fill"
-                                                style={{ width: `${paymentProgress}%` }}
+                                                style={{
+                                                    width: `${paymentProgress}%`,
+                                                }}
                                             ></div>
                                         </div>
 
                                         <div className="payment-figures">
                                             <div>
                                                 <span>Successfully Paid</span>
-                                                <strong>{formatPrice(summary.paid)}</strong>
+                                                <strong>
+                                                    {formatPrice(summary.paid)}
+                                                </strong>
                                             </div>
 
                                             <div>
                                                 <span>Pending Payments</span>
-                                                <strong>{formatPrice(summary.pending)}</strong>
+                                                <strong>
+                                                    {formatPrice(summary.pending)}
+                                                </strong>
                                             </div>
 
                                             <div>
                                                 <span>Outstanding Balance</span>
-                                                <strong>{formatPrice(balance)}</strong>
+                                                <strong>
+                                                    {formatPrice(balance)}
+                                                </strong>
                                             </div>
 
                                             <div>
                                                 <span>Available to Pay</span>
-                                                <strong>{formatPrice(availableBalance)}</strong>
+                                                <strong>
+                                                    {formatPrice(availableBalance)}
+                                                </strong>
                                             </div>
                                         </div>
                                     </div>
@@ -647,8 +725,10 @@ function MyOrders() {
                                     <div className="mpesa-payment-box">
                                         <div className="mpesa-payment-heading">
                                             <div className="mpesa-logo">M</div>
+
                                             <div>
                                                 <h4>Pay with M-Pesa</h4>
+
                                                 <p>
                                                     Make a full or partial payment
                                                     using your M-Pesa number.
@@ -675,19 +755,24 @@ function MyOrders() {
                                             </div>
                                         ) : requiresReconciliation ? (
                                             <div className="mpesa-reconciliation-warning">
-                                                <strong>Payment verification required</strong>
+                                                <strong>
+                                                    Payment verification required
+                                                </strong>
+
                                                 <p>
                                                     An earlier M-Pesa transaction
                                                     could not be confirmed automatically.
                                                     Your payment is still being held as
                                                     pending while its status is verified.
                                                 </p>
+
                                                 <p>
                                                     Do not initiate another payment
                                                     for this allocation until the
                                                     earlier transaction has been
                                                     reconciled.
                                                 </p>
+
                                                 <button
                                                     type="button"
                                                     className="mpesa-reconciliation-refresh"
@@ -720,6 +805,7 @@ function MyOrders() {
                                                 className="mpesa-payment-form"
                                                 onSubmit={(event) => {
                                                     event.preventDefault();
+
                                                     handleInitiatePayment(
                                                         allocation,
                                                         availableBalance,
@@ -730,10 +816,13 @@ function MyOrders() {
                                                 <div className="mpesa-form-fields">
                                                     <label>
                                                         M-Pesa Phone Number
+
                                                         <input
                                                             type="tel"
                                                             placeholder="0712345678"
-                                                            value={phoneNumbers[allocation.id] || ''}
+                                                            value={
+                                                                phoneNumbers[allocation.id] || ''
+                                                            }
                                                             onChange={(event) =>
                                                                 handlePhoneChange(
                                                                     allocation.id,
@@ -746,13 +835,16 @@ function MyOrders() {
 
                                                     <label>
                                                         Amount (KES)
+
                                                         <input
                                                             type="number"
                                                             min="1"
                                                             max={Math.floor(availableBalance)}
                                                             step="1"
                                                             placeholder="Enter amount"
-                                                            value={paymentAmounts[allocation.id] || ''}
+                                                            value={
+                                                                paymentAmounts[allocation.id] || ''
+                                                            }
                                                             onChange={(event) =>
                                                                 handleAmountChange(
                                                                     allocation.id,
@@ -766,7 +858,9 @@ function MyOrders() {
 
                                                 <p className="mpesa-available-hint">
                                                     Maximum available payment:{' '}
-                                                    <strong>{formatPrice(availableBalance)}</strong>
+                                                    <strong>
+                                                        {formatPrice(availableBalance)}
+                                                    </strong>
                                                 </p>
 
                                                 <button
@@ -792,7 +886,10 @@ function MyOrders() {
                                         )}
 
                                         {paymentMessage && (
-                                            <div className={`mpesa-result-message ${paymentMessage.type}`}>
+                                            <div
+                                                className={`mpesa-result-message ${paymentMessage.type}`}
+                                                role="status"
+                                            >
                                                 {paymentMessage.text}
                                             </div>
                                         )}
@@ -828,25 +925,30 @@ function MyOrders() {
 
                                                             {payment.transaction_reference && (
                                                                 <small>
-                                                                    Receipt: {payment.transaction_reference}
+                                                                    Receipt:{' '}
+                                                                    {payment.transaction_reference}
                                                                 </small>
                                                             )}
 
                                                             {payment.phone_number && (
                                                                 <small>
-                                                                    Phone: {payment.phone_number}
+                                                                    Phone:{' '}
+                                                                    {payment.phone_number}
                                                                 </small>
                                                             )}
 
                                                             {payment.status === 'PENDING' &&
                                                                 payment.reconciliation_required === true && (
                                                                     <small className="payment-reconciliation-label">
-                                                                        Verification required. Do not retry this payment.
+                                                                        Verification required.
+                                                                        Do not retry this payment.
                                                                     </small>
                                                                 )}
                                                         </div>
 
-                                                        <span className={`payment-status ${getStatusClass(payment.status)}`}>
+                                                        <span
+                                                            className={`payment-status ${getStatusClass(payment.status)}`}
+                                                        >
                                                             {payment.status}
                                                         </span>
                                                     </div>

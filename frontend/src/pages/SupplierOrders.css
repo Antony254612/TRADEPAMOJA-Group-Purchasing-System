@@ -1080,3 +1080,338 @@
         justify-self: start;
     }
 }
+
+/* =========================================
+   TRADEPAMOJA - PREMIUM SUPPLIER ORDERS
+========================================= */
+
+/* Premium summary cards */
+
+.supplier-order-stat {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-width: 0;
+
+    border: 1px solid rgba(207, 224, 202, 0.9);
+    border-radius: 19px;
+
+    background: linear-gradient(
+            145deg,
+            #ffffff 0%,
+            #fbfdf9 65%,
+            #f2f7ed 100%
+    );
+
+    box-shadow:
+            0 12px 25px rgba(28, 65, 43, 0.055),
+            0 3px 7px rgba(28, 65, 43, 0.025),
+            inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+    transition:
+            transform 0.3s ease,
+            box-shadow 0.3s ease,
+            border-color 0.3s ease;
+}
+
+.supplier-order-stat::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 3px;
+    border-radius: 0 0 5px 5px;
+    background: linear-gradient(90deg, #2c7650, #a8d86e);
+    pointer-events: none;
+}
+
+.supplier-order-stat > * {
+    position: relative;
+    z-index: 1;
+}
+
+.supplier-order-stat:hover {
+    transform: translateY(-5px);
+    border-color: #b5d09e;
+    box-shadow:
+            0 18px 32px rgba(28, 65, 43, 0.09),
+            0 5px 12px rgba(28, 65, 43, 0.04);
+}
+
+.supplier-order-stat.selected {
+    border: 1px solid #7fae58;
+    background: linear-gradient(
+            145deg,
+            #f5faed,
+            #edf5e5
+    );
+    box-shadow:
+            0 10px 22px rgba(48, 91, 48, 0.09),
+            inset 0 1px 0 #ffffff;
+}
+
+.supplier-order-stat.selected::after {
+    background: linear-gradient(90deg, #315f3e, #a8d86e);
+}
+
+.supplier-order-stat .stat-label {
+    color: #728176;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+}
+
+.supplier-order-stat strong {
+    font-size: 32px;
+    letter-spacing: -1px;
+    line-height: 1.15;
+}
+
+.supplier-order-stat .stat-description {
+    color: #849087;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Pending approval highlight */
+
+.supplier-order-stat.pending {
+    border-color: #234b35;
+    background:
+            radial-gradient(
+                    circle at 100% 0%,
+                    rgba(178, 222, 112, 0.2),
+                    transparent 43%
+            ),
+            linear-gradient(
+                    145deg,
+                    #214b35 0%,
+                    #173b2a 65%,
+                    #122f22 100%
+            );
+
+    box-shadow:
+            0 14px 28px rgba(24, 65, 42, 0.17),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.supplier-order-stat.pending::after {
+    background: linear-gradient(
+            90deg,
+            #d9f19e,
+            #8fc65e,
+            #ffffff
+    );
+}
+
+.supplier-order-stat.pending .stat-label,
+.supplier-order-stat.pending .stat-description {
+    color: #c5d9c8;
+}
+
+.supplier-order-stat.pending strong {
+    color: #ffffff;
+}
+
+.supplier-order-stat.pending.selected {
+    border-color: #c2e58d;
+    box-shadow:
+            0 16px 32px rgba(24, 65, 42, 0.23),
+            inset 0 0 0 1px rgba(217, 241, 158, 0.16);
+}
+
+.supplier-order-stat.pending:hover {
+    border-color: #b7d98a;
+}
+
+/* Order records */
+
+.supplier-order-card {
+    position: relative;
+    border: 1px solid #e2eadd;
+    border-radius: 17px;
+    box-shadow:
+            0 7px 20px rgba(28, 65, 43, 0.035),
+            inset 0 1px 0 #ffffff;
+    transition:
+            transform 0.25s ease,
+            border-color 0.25s ease,
+            box-shadow 0.25s ease;
+}
+
+.supplier-order-card:hover {
+    border-color: #c7d9ba;
+    box-shadow:
+            0 13px 27px rgba(28, 65, 43, 0.07),
+            inset 0 1px 0 #ffffff;
+}
+
+.supplier-order-card.expanded {
+    border-color: #a9c78f;
+    box-shadow:
+            0 12px 28px rgba(28, 65, 43, 0.065),
+            inset 0 1px 0 #ffffff;
+}
+
+.supplier-order-card-main {
+    padding-top: 24px;
+    padding-bottom: 24px;
+}
+
+.supplier-order-id {
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #eef5e7;
+    color: #527a3d;
+}
+
+.supplier-order-identity h3 {
+    font-size: 17px;
+    letter-spacing: -0.3px;
+}
+
+.supplier-order-total strong {
+    font-size: 19px;
+    letter-spacing: -0.4px;
+}
+
+.supplier-order-details-button {
+    padding: 8px 12px;
+    border: 1px solid #e1ead9;
+    border-radius: 7px;
+    background: #f7faf3;
+    transition: all 0.2s ease;
+}
+
+.supplier-order-details-button:hover {
+    border-color: #b6ce9e;
+    background: #edf5e6;
+}
+
+/* Expanded order details */
+
+.supplier-order-details {
+    background: linear-gradient(
+            180deg,
+            #fafcf7,
+            #ffffff
+    );
+}
+
+.supplier-order-details-heading h4 {
+    font-size: 16px;
+}
+
+.supplier-order-table-wrapper {
+    border-color: #e2eadd;
+    border-radius: 11px;
+    box-shadow: 0 3px 10px rgba(28, 65, 43, 0.025);
+}
+
+.supplier-order-items-table th {
+    padding: 15px 17px;
+    background: #f0f5e9;
+}
+
+.supplier-order-items-table td {
+    padding: 16px 17px;
+}
+
+/* Shared expense panel */
+
+.supplier-order-expenses {
+    border-color: #dfe8d7;
+    border-radius: 13px;
+    box-shadow: 0 4px 13px rgba(28, 65, 43, 0.025);
+}
+
+.supplier-order-expenses-heading > strong {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #edf5e6;
+    color: #315c3a;
+}
+
+.supplier-order-expense-list li {
+    border-color: #e5ecdf;
+    border-radius: 9px;
+    transition: border-color 0.2s ease;
+}
+
+.supplier-order-expense-list li:hover {
+    border-color: #bfd2ae;
+}
+
+/* Approval panel */
+
+.supplier-order-approval {
+    border-color: #d7e5ca;
+    border-radius: 13px;
+    background: linear-gradient(
+            145deg,
+            #f5f9ef,
+            #edf5e5
+    );
+}
+
+.supplier-order-approve-button {
+    min-height: 43px;
+    border-radius: 9px;
+    box-shadow: 0 5px 12px rgba(35, 75, 53, 0.12);
+    transition:
+            transform 0.2s ease,
+            background 0.2s ease,
+            box-shadow 0.2s ease;
+}
+
+.supplier-order-approve-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 17px rgba(35, 75, 53, 0.18);
+}
+
+/* Search and filter refinement */
+
+.supplier-orders-search,
+.supplier-orders-toolbar select {
+    border-radius: 11px;
+    border-color: #dfe8d9;
+    box-shadow: 0 3px 10px rgba(28, 65, 43, 0.025);
+    transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+}
+
+.supplier-orders-search:focus-within,
+.supplier-orders-toolbar select:focus {
+    border-color: #8caf68;
+    box-shadow: 0 0 0 3px rgba(130, 168, 61, 0.1);
+}
+
+/* Accessible keyboard focus */
+
+.supplier-orders-page button:focus-visible,
+.supplier-orders-page a:focus-visible,
+.supplier-orders-page select:focus-visible,
+.supplier-orders-page input:focus-visible,
+.supplier-orders-page textarea:focus-visible {
+    outline: 3px solid rgba(130, 168, 61, 0.65);
+    outline-offset: 3px;
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .supplier-order-stat,
+    .supplier-order-card,
+    .supplier-order-details-button,
+    .supplier-order-approve-button {
+        transition: none;
+    }
+
+    .supplier-order-stat:hover,
+    .supplier-order-approve-button:hover:not(:disabled) {
+        transform: none;
+    }
+}
