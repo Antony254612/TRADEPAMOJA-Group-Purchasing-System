@@ -1,8 +1,8 @@
 
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import './Home.css';
 import Brand from '../components/Brand';
+import './Home.css';
 
 function Home() {
     const { user, logout, isAuthenticated } = useAuth();
@@ -19,21 +19,18 @@ function Home() {
 
     return (
         <div className="public-home">
-            {/* NAVIGATION */}
             <header className="home-navbar">
                 <div className="home-nav-inner">
                     <Brand className="home-brand" />
 
                     <nav className="home-nav-links">
-                        <Link to="/products">Explore Products</Link>
+                        <Link to="/products">Products</Link>
                         <Link to="/suppliers">Suppliers</Link>
+                        <Link to="/#how-it-works">How it works</Link>
 
                         {isAuthenticated ? (
                             <>
-                                <Link
-                                    to={dashboardLink}
-                                    className="home-nav-login"
-                                >
+                                <Link to={dashboardLink} className="home-nav-login">
                                     My Dashboard
                                 </Link>
                                 <button
@@ -46,17 +43,11 @@ function Home() {
                             </>
                         ) : (
                             <>
-                                <Link
-                                    to="/login"
-                                    className="home-nav-login"
-                                >
+                                <Link to="/login" className="home-nav-login">
                                     Login
                                 </Link>
-                                <Link
-                                    to="/register"
-                                    className="home-nav-register"
-                                >
-                                    Get Started
+                                <Link to="/register" className="home-nav-register">
+                                    Get Started <span>↗</span>
                                 </Link>
                             </>
                         )}
@@ -65,91 +56,75 @@ function Home() {
             </header>
 
             <main>
-                {/* HERO SECTION */}
+                {/* HERO */}
                 <section className="home-hero">
                     <div className="home-container home-hero-grid">
                         <div className="home-hero-content">
                             <div className="home-eyebrow">
-                                <span></span>
-                                THE POWER OF BUYING TOGETHER
+                                <span />
+                                A SMARTER WAY TO BUY
                             </div>
 
                             <h1>
-                                Buy Together.
-                                <span> Save More.</span>
-                                Grow Together.
+                                Big buying power.
+                                <span>Shared by all.</span>
                             </h1>
 
                             <p className="home-hero-description">
-                                TradePamoja empowers small-scale traders
-                                to combine their purchasing power, access
-                                better wholesale opportunities and reduce
-                                the cost of doing business.
+                                Small businesses shouldn't have to buy alone.
+                                TradePamoja brings traders together to combine
+                                their orders, access wholesale opportunities
+                                and make every purchase count.
                             </p>
 
-                            {isAuthenticated ? (
-                                <div className="home-hero-actions">
-                                    <Link
-                                        to="/products"
-                                        className="home-btn home-btn-primary"
-                                    >
-                                        Explore Products
-                                        <i className="bi bi-arrow-right"></i>
-                                    </Link>
-                                    <Link
-                                        to={dashboardLink}
-                                        className="home-btn home-btn-outline"
-                                    >
-                                        My Dashboard
-                                    </Link>
-                                </div>
-                            ) : (
-                                <div className="home-hero-actions">
-                                    <Link
-                                        to="/products"
-                                        className="home-btn home-btn-primary"
-                                    >
-                                        Explore Products
-                                        <i className="bi bi-arrow-right"></i>
-                                    </Link>
-                                    <Link
-                                        to="/register"
-                                        className="home-btn home-btn-outline"
-                                    >
-                                        Join TradePamoja
-                                    </Link>
-                                </div>
-                            )}
+                            <div className="home-hero-actions">
+                                <Link
+                                    to={isAuthenticated ? '/products' : '/register'}
+                                    className="home-btn home-btn-primary"
+                                >
+                                    {isAuthenticated ? 'Explore Products' : 'Start Buying Together'}
+                                    <span>↗</span>
+                                </Link>
+
+                                <Link
+                                    to="/products"
+                                    className="home-btn home-btn-outline"
+                                >
+                                    Explore Products
+                                </Link>
+                            </div>
 
                             <div className="home-trust-note">
-                                <i className="bi bi-check-circle-fill"></i>
-                                Built to support small businesses and
-                                independent traders.
+                                <i className="bi bi-check-circle-fill" />
+                                Built for independent traders and growing businesses.
                             </div>
                         </div>
 
-                        {/* HERO VISUAL */}
                         <div className="home-hero-visual">
-                            <div className="home-visual-decoration home-decoration-one"></div>
-                            <div className="home-visual-decoration home-decoration-two"></div>
+                            <div className="home-visual-orbit orbit-one" />
+                            <div className="home-visual-orbit orbit-two" />
+
+                            <div className="home-visual-label">
+                                <span /> THE POWER OF TOGETHER
+                            </div>
 
                             <div className="home-order-card">
                                 <div className="home-order-top">
                                     <div>
                                         <span className="home-card-label">
-                                            COLLECTIVE PURCHASING
+                                            A SHARED PURCHASE
                                         </span>
-                                        <h3>One Group. One Order.</h3>
+                                        <h3>One group. More buying power.</h3>
                                     </div>
                                     <span className="home-order-icon">
-                                        <i className="bi bi-bag-check-fill"></i>
+                                        <i className="bi bi-bag-check-fill" />
                                     </span>
                                 </div>
 
                                 <div className="home-order-products">
                                     <div className="home-product-row">
                                         <div className="home-product-icon maize">
-                                            <i className="bi bi-basket-fill"></i>
+                                            <i className="bi bi-basket-fill" />
                                         </div>
                                         <div className="home-product-info">
                                             <strong>Maize Flour</strong>
@@ -160,7 +135,7 @@ function Home() {
 
                                     <div className="home-product-row">
                                         <div className="home-product-icon rice">
-                                            <i className="bi bi-box-seam-fill"></i>
+                                            <i className="bi bi-box-seam-fill" />
                                         </div>
                                         <div className="home-product-info">
                                             <strong>Mwea Rice</strong>
@@ -171,11 +146,11 @@ function Home() {
 
                                     <div className="home-product-row">
                                         <div className="home-product-icon goods">
-                                            <i className="bi bi-cart-fill"></i>
+                                            <i className="bi bi-cart-fill" />
                                         </div>
                                         <div className="home-product-info">
-                                            <strong>Other essentials</strong>
-                                            <span>More group selections</span>
+                                            <strong>More essentials</strong>
+                                            <span>Multiple product selections</span>
                                         </div>
                                         <strong>+ More</strong>
                                     </div>
@@ -183,56 +158,59 @@ function Home() {
 
                                 <div className="home-order-summary">
                                     <div>
-                                        <span>Purchasing power</span>
-                                        <strong>Stronger together</strong>
+                                        <span>Collective purchasing</span>
+                                        <strong>Stronger together.</strong>
                                     </div>
                                     <span className="home-summary-check">
-                                        <i className="bi bi-check-lg"></i>
+                                        <i className="bi bi-check-lg" />
                                     </span>
-                                </div>
-
-                                <div className="home-floating-tag">
-                                    <i className="bi bi-people-fill"></i>
-                                    Traders working together
                                 </div>
                             </div>
 
+                            <div className="home-floating-tag">
+                                <i className="bi bi-people-fill" />
+                                <span>Many traders. One shared order.</span>
+                            </div>
+
                             <div className="home-visual-caption">
-                                <span className="home-caption-dot"></span>
-                                Collective buying made simple
+                                COLLECTIVE BUYING, MADE SIMPLE
                             </div>
                         </div>
                     </div>
                 </section>
 
-                {/* INTRODUCTION STRIP */}
+                {/* INTRODUCTION */}
                 <section className="home-intro-strip">
                     <div className="home-container home-intro-content">
                         <div>
                             <span className="home-section-kicker">
-                                A SMARTER WAY TO SOURCE
+                                THE IDEA BEHIND TRADEPAMOJA
                             </span>
-                            <h2>Small traders deserve big opportunities.</h2>
+                            <h2>
+                                Small traders deserve access to bigger
+                                opportunities.
+                            </h2>
                         </div>
                         <p>
-                            TradePamoja brings traders and suppliers together
-                            through a shared purchasing platform designed to
-                            make wholesale buying more accessible.
+                            Individual purchasing can make it difficult for
+                            small businesses to access wholesale quantities.
+                            By bringing demand together, TradePamoja makes
+                            collaborative purchasing more accessible and organized.
                         </p>
                     </div>
                 </section>
 
                 {/* HOW IT WORKS */}
-                <section className="home-how-section">
+                <section className="home-how-section" id="how-it-works">
                     <div className="home-container">
                         <div className="home-section-heading">
                             <span className="home-section-kicker">
-                                SIMPLE. COLLABORATIVE. EFFECTIVE.
+                                FOUR STEPS. ONE SMARTER APPROACH.
                             </span>
-                            <h2>How TradePamoja works</h2>
+                            <h2>Buying together is simple.</h2>
                             <p>
-                                A straightforward process that turns individual
-                                purchasing needs into collective buying power.
+                                From discovering products to managing your
+                                payment, the process is organized in one place.
                             </p>
                         </div>
 
@@ -240,21 +218,22 @@ function Home() {
                             <article className="home-step-card">
                                 <span className="home-step-number">01</span>
                                 <div className="home-step-icon">
-                                    <i className="bi bi-search"></i>
+                                    <i className="bi bi-search" />
                                 </div>
-                                <h3>Explore Products</h3>
+                                <h3>Discover</h3>
                                 <p>
-                                    Discover available products, suppliers
-                                    and purchasing opportunities on the platform.
+                                    Explore available products and discover
+                                    suppliers offering wholesale purchasing
+                                    opportunities.
                                 </p>
                             </article>
 
                             <article className="home-step-card">
                                 <span className="home-step-number">02</span>
                                 <div className="home-step-icon">
-                                    <i className="bi bi-people"></i>
+                                    <i className="bi bi-people" />
                                 </div>
-                                <h3>Join a Group</h3>
+                                <h3>Join a group</h3>
                                 <p>
                                     Join a purchasing group and select the
                                     products and quantities your business needs.
@@ -264,24 +243,24 @@ function Home() {
                             <article className="home-step-card">
                                 <span className="home-step-number">03</span>
                                 <div className="home-step-icon">
-                                    <i className="bi bi-box-seam"></i>
+                                    <i className="bi bi-box-seam" />
                                 </div>
-                                <h3>Purchase Together</h3>
+                                <h3>Order together</h3>
                                 <p>
-                                    Group selections are consolidated into
-                                    an order for the supplier to review.
+                                    Individual selections are consolidated into
+                                    a group order for the supplier to review.
                                 </p>
                             </article>
 
                             <article className="home-step-card">
                                 <span className="home-step-number">04</span>
                                 <div className="home-step-icon">
-                                    <i className="bi bi-wallet2"></i>
+                                    <i className="bi bi-wallet2" />
                                 </div>
-                                <h3>Manage Payments</h3>
+                                <h3>Manage payments</h3>
                                 <p>
-                                    Track your allocated order costs and
-                                    manage payments conveniently through M-Pesa.
+                                    Track your order allocation and manage
+                                    payments conveniently through M-Pesa.
                                 </p>
                             </article>
                         </div>
@@ -290,50 +269,58 @@ function Home() {
 
                 {/* BENEFITS */}
                 <section className="home-benefits-section">
-                    <div className="home-container">
-                        <div className="home-section-heading">
+                    <div className="home-container home-benefits-layout">
+                        <div className="home-benefits-intro">
                             <span className="home-section-kicker">
-                                WHY TRADEPAMOJA?
+                                WHY TRADEPAMOJA
                             </span>
-                            <h2>More than just a marketplace.</h2>
+                            <h2>
+                                A better way to approach wholesale buying.
+                            </h2>
                             <p>
-                                We are building a collaborative purchasing
-                                experience that helps businesses work smarter.
+                                TradePamoja is designed to make collaboration
+                                practical for the everyday trader.
                             </p>
+                            <Link to="/register" className="home-text-link">
+                                Become part of the community <span>↗</span>
+                            </Link>
                         </div>
 
                         <div className="home-benefits-grid">
                             <article className="home-benefit-card">
-                                <i className="bi bi-graph-down-arrow"></i>
-                                <h3>Reduce Purchasing Costs</h3>
+                                <span className="home-benefit-number">01</span>
+                                <i className="bi bi-graph-down-arrow" />
+                                <h3>Better buying opportunities</h3>
                                 <p>
-                                    Combine demand with other traders and
-                                    pursue better wholesale purchasing opportunities.
+                                    Combine purchasing needs and pursue
+                                    wholesale opportunities with other traders.
                                 </p>
                             </article>
 
                             <article className="home-benefit-card">
-                                <i className="bi bi-diagram-3"></i>
-                                <h3>Collective Buying Power</h3>
+                                <span className="home-benefit-number">02</span>
+                                <i className="bi bi-diagram-3" />
+                                <h3>Collective purchasing</h3>
                                 <p>
-                                    Work with other small businesses to
-                                    consolidate orders and meet supplier
-                                    minimum quantities.
+                                    Work together to consolidate demand and
+                                    meet supplier minimum order quantities.
                                 </p>
                             </article>
 
                             <article className="home-benefit-card">
-                                <i className="bi bi-truck"></i>
-                                <h3>Supplier Connections</h3>
+                                <span className="home-benefit-number">03</span>
+                                <i className="bi bi-truck" />
+                                <h3>Supplier connections</h3>
                                 <p>
-                                    Discover suppliers and access a more
-                                    organized purchasing process.
+                                    Discover suppliers and participate in a
+                                    more organized purchasing process.
                                 </p>
                             </article>
 
                             <article className="home-benefit-card">
-                                <i className="bi bi-receipt"></i>
-                                <h3>Transparent Order Tracking</h3>
+                                <span className="home-benefit-number">04</span>
+                                <i className="bi bi-receipt" />
+                                <h3>Order transparency</h3>
                                 <p>
                                     Follow group orders, individual allocations
                                     and payment progress in one place.
@@ -343,70 +330,71 @@ function Home() {
                     </div>
                 </section>
 
-                {/* TRADERS AND SUPPLIERS */}
+                {/* AUDIENCES */}
                 <section className="home-audience-section">
-                    <div className="home-container home-audience-grid">
-                        <div className="home-audience-card trader-audience">
-                            <span className="home-audience-icon">
-                                <i className="bi bi-shop"></i>
-                            </span>
+                    <div className="home-container">
+                        <div className="home-section-heading">
                             <span className="home-section-kicker">
-                                FOR SMALL-SCALE TRADERS
+                                ONE PLATFORM. TWO SIDES OF OPPORTUNITY.
                             </span>
-                            <h2>Make your purchasing power count.</h2>
-                            <p>
-                                Find products, connect with other traders,
-                                join group purchases and manage your individual
-                                order allocations.
-                            </p>
-                            <Link to="/register">
-                                Register as a trader
-                                <i className="bi bi-arrow-right"></i>
-                            </Link>
+                            <h2>Built for traders and suppliers.</h2>
                         </div>
 
-                        <div className="home-audience-card supplier-audience">
-                            <span className="home-audience-icon">
-                                <i className="bi bi-building"></i>
-                            </span>
-                            <span className="home-section-kicker">
-                                FOR SUPPLIERS
-                            </span>
-                            <h2>Reach more customers through collective demand.</h2>
-                            <p>
-                                Showcase your products, receive consolidated
-                                purchasing orders and manage orders from
-                                participating traders.
-                            </p>
-                            <Link to="/register">
-                                Register as a supplier
-                                <i className="bi bi-arrow-right"></i>
-                            </Link>
+                        <div className="home-audience-grid">
+                            <article className="home-audience-card trader-audience">
+                                <span className="home-audience-icon">
+                                    <i className="bi bi-shop" />
+                                </span>
+                                <span className="home-section-kicker">
+                                    FOR SMALL-SCALE TRADERS
+                                </span>
+                                <h2>Make your purchasing power count.</h2>
+                                <p>
+                                    Discover products, connect with other
+                                    traders, join group purchases and manage
+                                    your individual order allocations.
+                                </p>
+                                <Link to="/register">
+                                    Join as a trader <span>↗</span>
+                                </Link>
+                            </article>
+
+                            <article className="home-audience-card supplier-audience">
+                                <span className="home-audience-icon">
+                                    <i className="bi bi-building" />
+                                </span>
+                                <span className="home-section-kicker">
+                                    FOR SUPPLIERS
+                                </span>
+                                <h2>Connect with collective demand.</h2>
+                                <p>
+                                    Showcase your products, receive consolidated
+                                    purchasing orders and manage orders from
+                                    participating traders.
+                                </p>
+                                <Link to="/register">
+                                    Join as a supplier <span>↗</span>
+                                </Link>
+                            </article>
                         </div>
                     </div>
                 </section>
 
-                {/* CALL TO ACTION */}
+                {/* CTA */}
                 <section className="home-cta-section">
                     <div className="home-container home-cta-content">
                         <span>YOUR BUSINESS. YOUR COMMUNITY. YOUR GROWTH.</span>
-                        <h2>Let's make buying better, together.</h2>
+                        <h2>Better buying begins together.</h2>
                         <p>
-                            Join TradePamoja and become part of a smarter,
-                            more collaborative way of purchasing.
+                            Join a growing movement towards more collaborative
+                            and organized wholesale purchasing.
                         </p>
+
                         <div className="home-cta-actions">
-                            <Link
-                                to="/register"
-                                className="home-btn home-btn-light"
-                            >
-                                Create Your Account
-                                <i className="bi bi-arrow-right"></i>
+                            <Link to="/register" className="home-btn home-btn-light">
+                                Create Your Account <span>↗</span>
                             </Link>
-                            <Link
-                                to="/products"
-                                className="home-btn home-btn-cta-outline"
-                            >
+                            <Link to="/products" className="home-btn home-btn-cta-outline">
                                 Explore Products
                             </Link>
                         </div>
@@ -421,7 +409,7 @@ function Home() {
                         <div className="home-footer-brand">
                             <Brand className="home-brand" />
                             <p>
-                                Empowering small businesses through
+                                Bringing traders together through
                                 collective purchasing.
                             </p>
                         </div>
@@ -434,10 +422,10 @@ function Home() {
                         </div>
 
                         <div className="home-footer-column">
-                            <h4>Get Started</h4>
-                            <Link to="/register">Create Account</Link>
-                            <Link to="/register">Join as a Trader</Link>
-                            <Link to="/register">Join as a Supplier</Link>
+                            <h4>Get started</h4>
+                            <Link to="/register">Create account</Link>
+                            <Link to="/register">Join as a trader</Link>
+                            <Link to="/register">Join as a supplier</Link>
                         </div>
                     </div>
 

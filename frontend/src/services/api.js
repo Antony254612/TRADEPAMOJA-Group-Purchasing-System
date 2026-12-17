@@ -5,9 +5,6 @@ const API_BASE_URL = 'http://127.0.0.1:8000/api/';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
-    headers: {
-        'Content-Type': 'application/json',
-    },
 });
 
 // Attach the current access token to every request.
@@ -57,6 +54,7 @@ api.interceptors.response.use(
 
         if (!refreshToken) {
             localStorage.removeItem('access_token');
+
             window.dispatchEvent(
                 new Event('auth:session-expired')
             );

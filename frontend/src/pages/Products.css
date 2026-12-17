@@ -1583,3 +1583,155 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* =========================================================
+   PRODUCT EDITING AND MANAGEMENT
+========================================================= */
+
+.supplier-product-form-title {
+    margin: 0 0 17px;
+    color: var(--products-dark);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.supplier-product-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.supplier-product-cancel {
+    margin-top: 18px;
+    padding: 11px 18px;
+    border: 1px solid #dce5d7;
+    border-radius: 9px;
+    background: #f5f7f1;
+    color: #526653;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.supplier-product-cancel:hover {
+    background: #e9eee3;
+}
+
+.supplier-product-image-field small {
+    color: #748174;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.product-management-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid #edf0e9;
+}
+
+.product-management-actions button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            transform 0.2s ease;
+}
+
+.product-management-actions button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.product-management-actions button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.product-edit-button {
+    background: #eaf1e4;
+    border-color: #d9e6d0 !important;
+    color: #315b3d;
+}
+
+.product-edit-button:hover:not(:disabled) {
+    background: #dce9d2;
+}
+
+.product-availability-button {
+    background: #f4f5ed;
+    border-color: #e3e7d9 !important;
+    color: #56634e;
+}
+
+.product-availability-button:hover:not(:disabled) {
+    background: #e9eddf;
+}
+
+.product-delete-button {
+    background: #fff5f3;
+    border-color: #f0d9d4 !important;
+    color: #a23d35;
+}
+
+.product-delete-button:hover:not(:disabled) {
+    background: #fbe5e1;
+}
+
+.supplier-product-management-error {
+    position: relative;
+    margin-bottom: 18px;
+    padding: 14px 42px 14px 15px;
+    border: 1px solid #f0d4cf;
+    border-radius: 10px;
+    background: #fff5f3;
+    color: #963d35;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.supplier-product-management-error button {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    border: none;
+    background: transparent;
+    color: #963d35;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .product-management-actions {
+        gap: 7px;
+        margin-top: 12px;
+    }
+
+    .product-management-actions button {
+        padding: 9px 7px;
+        font-size: 10px;
+    }
+
+    .supplier-product-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .supplier-product-form-actions button {
+        width: 100%;
+    }
+
+    .supplier-product-cancel {
+        margin-top: 0;
+    }
+}

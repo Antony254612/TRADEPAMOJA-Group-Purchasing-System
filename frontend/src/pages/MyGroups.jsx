@@ -35,7 +35,14 @@ function formatDate(value) {
 function getFulfilmentLabel(value) {
     if (value === 'DELIVERY') return 'Delivery';
     if (value === 'COLLECTION') return 'Collection';
+
     return value || 'Not specified';
+}
+
+function getStatusClass(value) {
+    return String(value || 'UNKNOWN')
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '');
 }
 
 function MyGroups() {
@@ -88,12 +95,14 @@ function MyGroups() {
 
     const handleCloseGroup = async (membership) => {
         const groupId = membership.purchasing_group;
-        const groupTitle = membership.purchasing_group_title || 'this group';
+        const groupTitle =
+            membership.purchasing_group_title || 'this group';
 
         const confirmed = window.confirm(
             `Are you sure you want to close "${groupTitle}"?\n\n` +
             'This will close the purchasing group and generate a supplier ' +
-            'order from the active members’ selected products. This action cannot be undone.'
+            "order from the active members' selected products. " +
+            'This action cannot be undone.'
         );
 
         if (!confirmed) return;
@@ -147,7 +156,20 @@ function MyGroups() {
 
     const totalContribution = memberships.reduce(
         (total, membership) => {
-            return total + calculateTotal(membership.selected_items || []);
+            return total + calculateTotal(
+                membership.selected_items || []
+            );
+        },
+        0
+    );
+
+    const totalSelectedProducts = memberships.reduce(
+        (total, membership) => {
+            const items = Array.isArray(membership.selected_items)
+                ? membership.selected_items
+                : [];
+
+            return total + items.length;
         },
         0
     );
@@ -157,21 +179,31 @@ function MyGroups() {
             <header className="my-groups-header">
                 <Brand to="/dashboard" />
 
-                <nav className="my-groups-nav">
+                <nav
+                    className="my-groups-nav"
+                    aria-label="Main navigation"
+                >
                     <Link to="/dashboard">Dashboard</Link>
                     <Link to="/products">Explore Products</Link>
                     <Link to="/suppliers">Suppliers</Link>
                     <Link to="/groups">Purchasing Groups</Link>
-                    <Link to="/my-groups" className="active">
+
+                    <Link
+                        to="/my-groups"
+                        className="active"
+                        aria-current="page"
+                    >
                         My Groups
                     </Link>
+
                     <Link to="/my-orders">My Orders</Link>
                 </nav>
             </header>
 
             <main className="my-groups-main">
+                {/* Page introduction */}
                 <section className="my-groups-intro">
-                    <div>
+                    <div className="my-groups-intro-content">
                         <p className="my-groups-eyebrow">
                             TRADER ACCOUNT
                         </p>
@@ -185,28 +217,42 @@ function MyGroups() {
                         </p>
                     </div>
 
-                    <Link to="/groups" className="browse-groups-btn">
+                    <Link
+                        to="/groups"
+                        className="browse-groups-btn"
+                    >
                         Explore Groups
                     </Link>
                 </section>
 
+                {/* Successful group closure */}
                 {successMessage && (
-                    <div className="group-action-success" role="status">
+                    <div
+                        className="group-action-success"
+                        role="status"
+                    >
                         <strong>Group closed successfully</strong>
+
                         <p>{successMessage}</p>
 
                         {generatedOrder && (
                             <div className="generated-order-confirmation">
-                                <h3>Supplier order generated successfully</h3>
+                                <h3>
+                                    Supplier order generated successfully
+                                </h3>
 
                                 <div>
                                     <span>Order Number</span>
-                                    <strong>#{generatedOrder.id}</strong>
+                                    <strong>
+                                        #{generatedOrder.id}
+                                    </strong>
                                 </div>
 
                                 <div>
                                     <span>Order Status</span>
-                                    <strong>{generatedOrder.status}</strong>
+                                    <strong>
+                                        {generatedOrder.status}
+                                    </strong>
                                 </div>
 
                                 <div>
@@ -225,23 +271,39 @@ function MyGroups() {
                     </div>
                 )}
 
+                {/* Group closure error */}
                 {closeError && (
-                    <div className="group-action-error" role="alert">
+                    <div
+                        className="group-action-error"
+                        role="alert"
+                    >
                         <strong>Could not close group</strong>
                         <p>{closeError}</p>
                     </div>
                 )}
 
+                {/* Membership overview */}
                 {!loading && !error && (
                     <section className="my-groups-summary">
                         <div className="my-summary-card">
                             <div className="summary-icon">
-                                <span>◉</span>
+                                <span aria-hidden="true">◉</span>
                             </div>
 
                             <div className="summary-content">
                                 <p>Groups Joined</p>
                                 <h2>{totalGroups}</h2>
+                            </div>
+                        </div>
+
+                        <div className="my-summary-card">
+                            <div className="summary-icon summary-products-icon">
+                                <span aria-hidden="true">▦</span>
+                            </div>
+
+                            <div className="summary-content">
+                                <p>Selected Products</p>
+                                <h2>{totalSelectedProducts}</h2>
                             </div>
                         </div>
 
@@ -258,6 +320,7 @@ function MyGroups() {
                     </section>
                 )}
 
+                {/* Loading state */}
                 {loading && (
                     <div className="my-groups-message">
                         <div className="my-groups-spinner"></div>
@@ -265,8 +328,12 @@ function MyGroups() {
                     </div>
                 )}
 
+                {/* Loading error */}
                 {!loading && error && (
-                    <div className="my-groups-error" role="alert">
+                    <div
+                        className="my-groups-error"
+                        role="alert"
+                    >
                         <div>
                             <h3>Unable to load your groups</h3>
                             <p>{error}</p>
@@ -281,9 +348,15 @@ function MyGroups() {
                     </div>
                 )}
 
+                {/* Empty state */}
                 {!loading && !error && memberships.length === 0 && (
                     <div className="my-groups-empty">
-                        <div className="empty-group-icon">🛒</div>
+                        <div
+                            className="empty-group-icon"
+                            aria-hidden="true"
+                        >
+                            🛒
+                        </div>
 
                         <h2>You haven't joined any groups yet</h2>
 
@@ -292,17 +365,22 @@ function MyGroups() {
                             other traders to access better wholesale prices.
                         </p>
 
-                        <Link to="/groups" className="browse-groups-btn">
+                        <Link
+                            to="/groups"
+                            className="browse-groups-btn"
+                        >
                             Find Purchasing Groups
                         </Link>
                     </div>
                 )}
 
+                {/* Membership list */}
                 {!loading && !error && memberships.length > 0 && (
                     <section className="my-groups-list">
                         <div className="my-groups-section-heading">
                             <div>
                                 <h2>Your Groups</h2>
+
                                 <p>
                                     Details of your current purchasing
                                     group memberships.
@@ -316,13 +394,17 @@ function MyGroups() {
                         </div>
 
                         {memberships.map((membership) => {
-                            const items = Array.isArray(membership.selected_items)
+                            const items = Array.isArray(
+                                membership.selected_items
+                            )
                                 ? membership.selected_items
                                 : [];
 
                             const contribution = calculateTotal(items);
 
-                            const status = membership.status || 'UNKNOWN';
+                            const status = String(
+                                membership.status || 'UNKNOWN'
+                            ).toUpperCase();
 
                             const groupStatus = String(
                                 membership.group_status || 'UNKNOWN'
@@ -353,13 +435,15 @@ function MyGroups() {
                                 (isGroupCreator || isSupplierOwner);
 
                             const isClosing =
-                                closingGroupId === membership.purchasing_group;
+                                String(closingGroupId) ===
+                                String(membership.purchasing_group);
 
                             return (
                                 <article
                                     className="my-membership-card"
                                     key={membership.id}
                                 >
+                                    {/* Group heading */}
                                     <div className="membership-card-header">
                                         <div className="membership-heading-content">
                                             <span className="membership-id">
@@ -372,25 +456,27 @@ function MyGroups() {
                                             </h3>
 
                                             <p>
-                                                Joined on {formatDate(membership.joined_at)}
+                                                Joined on{' '}
+                                                {formatDate(membership.joined_at)}
                                             </p>
                                         </div>
 
                                         <div className="membership-statuses">
                                             <span
-                                                className={`membership-status ${status.toLowerCase()}`}
+                                                className={`membership-status ${getStatusClass(status)}`}
                                             >
                                                 Membership: {status}
                                             </span>
 
                                             <span
-                                                className={`group-status-badge ${groupStatus.toLowerCase()}`}
+                                                className={`group-status-badge ${getStatusClass(groupStatus)}`}
                                             >
                                                 Group: {groupStatus}
                                             </span>
                                         </div>
                                     </div>
 
+                                    {/* Group details */}
                                     <div className="membership-details">
                                         <div>
                                             <span>Fulfilment Method</span>
@@ -417,9 +503,11 @@ function MyGroups() {
                                         </div>
                                     </div>
 
+                                    {/* Selected products */}
                                     <div className="membership-products">
                                         <div className="membership-products-heading">
                                             <h4>My Selected Products</h4>
+
                                             <span>
                                                 {items.length}{' '}
                                                 {items.length === 1
@@ -446,12 +534,15 @@ function MyGroups() {
                                                             <strong>
                                                                 {item.product_name}
                                                             </strong>
+
                                                             <small>
                                                                 {item.product_unit}
                                                             </small>
                                                         </div>
 
-                                                        <span>{item.quantity}</span>
+                                                        <span>
+                                                            {item.quantity}
+                                                        </span>
 
                                                         <span>
                                                             {formatPrice(item.unit_price)}
@@ -471,9 +562,13 @@ function MyGroups() {
                                         )}
                                     </div>
 
+                                    {/* Contribution total */}
                                     <div className="membership-total">
                                         <div>
-                                            <span>Estimated Contribution</span>
+                                            <span>
+                                                Estimated Contribution
+                                            </span>
+
                                             <small>
                                                 Based on your selected quantities
                                                 and group unit prices.
@@ -485,10 +580,14 @@ function MyGroups() {
                                         </strong>
                                     </div>
 
+                                    {/* Group closure controls */}
                                     {canCloseGroup && (
                                         <div className="close-group-area">
                                             <div className="close-group-information">
-                                                <strong>Ready to close this group?</strong>
+                                                <strong>
+                                                    Ready to close this group?
+                                                </strong>
+
                                                 <p>
                                                     Closing the group will generate
                                                     an order from the active members'
@@ -499,8 +598,13 @@ function MyGroups() {
                                             <button
                                                 type="button"
                                                 className="close-group-btn"
-                                                onClick={() => handleCloseGroup(membership)}
-                                                disabled={isClosing || closingGroupId !== null}
+                                                onClick={() =>
+                                                    handleCloseGroup(membership)
+                                                }
+                                                disabled={
+                                                    isClosing ||
+                                                    closingGroupId !== null
+                                                }
                                             >
                                                 {isClosing
                                                     ? 'Generating Order...'
